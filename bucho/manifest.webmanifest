@@ -1,7 +1,7 @@
 {
   "id": "/eigyo-kanri/bucho/",
-  "name": "部長のホーム",
-  "short_name": "部長のホーム",
+  "name": "管理者ホーム",
+  "short_name": "管理者 ホーム",
   "lang": "ja",
   "start_url": "/eigyo-kanri/bucho/",
   "scope": "/eigyo-kanri/bucho/",
