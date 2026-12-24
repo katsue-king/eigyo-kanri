@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全体ホーム</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f3b57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/shinki-torihiki/icon-bucho-192.png">
+<link rel="apple-touch-icon" href="/shinki-torihiki/icon-bucho-180.png">
+<style>html,body{margin:0;height:100%;background:#eef2f6;color:#14212e;font:700 22px/1.6 "Noto Sans JP",sans-serif;word-break:auto-phrase}p{margin:0;padding:24px}iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#eef2f6}</style>
+</head>
+<body>
+<p id="m">このスマホは、まだ登録されていません。</p>
+<script>
+/* 全体ホームの入り口。だれの物かは、最初の1回だけ #u=番号 で受け取り、このスマホの中にだけ覚える（この紙には番号も名前も書かない） */
+(function(){
+var TECHOU='https://script.google.com/macros/s/AKfycbzrIcO22Uxb_USgoQugMuhRH3dpFt8Bith2ngbxRE-oGCvdSu3_dDiGCjroZYB-OLGF5w/exec',N='zentai_u',m=/^#u=([0-9]{3,12})$/.exec(location.hash),u='';
+try{if(m){localStorage.setItem(N,m[1]);history.replaceState(null,'',location.pathname)}u=localStorage.getItem(N)||''}catch(e){if(m)u=m[1]}
+if(!/^[0-9]{3,12}$/.test(u))return;
+document.getElementById('m').textContent='読みこんでいます…';
+var f=document.createElement('iframe');f.title='全体ホーム';f.allow='geolocation; camera; microphone; clipboard-write';f.src=TECHOU+'?p=bucho&u='+encodeURIComponent(u);document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
