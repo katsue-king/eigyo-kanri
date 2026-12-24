@@ -19,6 +19,7 @@
     }
     u=localStorage.getItem(K)||'';
   }catch(e){}
+  if(location.hash==='#oku'){ m.textContent=OK.test(u)?'アイコンを置く画面です（登録あり）':'アイコンを置く画面です（まだ登録されていません）'; return; } // 2026-12-25 アイコンを入れ直す時だけ使う
   if(OK.test(u)) location.replace(u); else m.textContent='このスマホには、まだ登録されていません';
 })();
 </script></body></html>
