@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-bucho-192.png"><link rel="apple-touch-icon" href="icon-bucho-180.png">
 <meta name="theme-color" content="#203b59">
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#1b1e24;color:#fff;font:22px/1.7 sans-serif;text-align:center;padding:24px;box-sizing:border-box}img{width:128px;border-radius:28px}</style>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#1b1e24;color:#fff;font:22px/1.7 sans-serif;text-align:center;padding:24px;box-sizing:border-box}button{font:700 26px/1.4 sans-serif;min-height:96px;width:100%;max-width:420px;border:0;border-radius:18px;background:#d9a520;color:#1b1e24;padding:12px;word-break:keep-all}#m{word-break:keep-all}img{width:128px;border-radius:28px}</style>
 </head><body><img src="icon-bucho-192.png" alt=""><div id="m">開いています…</div>
 <script>
 // 2026-12-22 管理者ホーム（2026-12-25 までの名前は部長のホーム）の入り口。行き先（合言葉入り）はここには書かず、最初の1回だけ #u= で渡してスマホの中に覚える。
@@ -20,6 +20,64 @@
     u=localStorage.getItem(K)||'';
   }catch(e){}
   if(location.hash==='#oku'){ m.textContent=OK.test(u)?'アイコンを置く画面です（登録あり）':'アイコンを置く画面です（まだ登録されていません）'; return; } // 2026-12-25 アイコンを入れ直す時だけ使う
-  if(OK.test(u)) location.replace(u); else m.textContent='このスマホには、まだ登録されていません';
+  if(OK.test(u)) shirase(function(){ location.replace(u); }); else m.textContent='このスマホには、まだ登録されていません';
+
+  /* 2026-12-25 開くだけで、配送手帳の知らせの登録に入り直る（アイコンを入れ直すと登録が切れ、だれも気づかなかったため）。
+     入れ直すのは、配送手帳の知らせの入れ物（下の BA）の登録だけ。直し方は配送手帳と同じ mada.js の naosu を使い、ここには書き写さない。
+     対象は、前にこのスマホで登録できた本人だけ（hs_reg と hs_n が同じ）。どの道でも必ず1回だけ go して、管理者ホームを開く */
+  function shirase(go){
+    var BA='/haiso-chumon/shirase/', FUN=6e4, sunda=false, toki=0;
+    function g(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+    function s(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+    function iku(){ if(sunda) return; sunda=true; clearTimeout(toki); go(); }
+    function made(ms){ clearTimeout(toki); toki=setTimeout(iku,ms); } // これ以上は待たせない
+    var N=g('hs_n');
+    if(!N||!g('hs_t')||g('hs_reg')!==N||!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification) return iku();
+    if(Notification.permission==='denied'){ m.textContent='知らせが、スマホの設定で止まっています'; return made(2500); }
+    if(Notification.permission!=='granted'){ // 許可がまだの時だけ、ボタンを1つ。押したら、許可の返事がどうでも管理者ホームは開く
+      m.textContent='知らせが切れています';
+      var b=document.createElement('button'); b.type='button'; b.textContent='知らせをつないで開く'; m.after(b);
+      b.onclick=function(){ b.remove(); m.textContent='「許可」が出たら押してください'; made(6e4);
+        try{ Notification.requestPermission().then(function(){ Notification.permission==='granted'?naosu(true):iku(); }).catch(iku); }catch(e){ iku(); } };
+      return;
+    }
+    made(5000);
+    navigator.serviceWorker.getRegistration(BA).then(function(r){ return r&&r.active?r.pushManager.getSubscription():null; }).then(function(x){
+      if(sunda) return;
+      if(navigator.onLine===false) return iku();
+      if(x&&(Date.now()-Number(g('hs_regT'))<10*FUN||Date.now()-Number(g('bucho_dame'))<2*FUN)) return iku(); // 10分以内に確かめた・2分以内につながらなかった
+      naosu(!x);
+    }).catch(iku);
+
+    function naosu(kireta){
+      if(sunda) return;
+      if(kireta) m.textContent='知らせをつなぎ直しています…';
+      made(kireta?12000:5000);
+      var hajime=Date.now(), mae=g('hs_regT');
+      s('bucho_dame',String(hajime)); // うまくいったら下で消す
+      ireru().then(yomikomu).then(function(){
+        s('hs_regT','0'); // 配送手帳の「3時間に1回」を待たずに確かめる
+        return window.HS.naosu();
+      }).then(function(n){
+        if(Number(g('hs_regT'))<hajime){ s('hs_regT',mae); return iku(); } // 確かめられなかった。次に開いた時にまたやる
+        s('bucho_dame','0');
+        if(sunda||!n) return iku();
+        m.textContent='知らせをつなぎ直しました'; made(1200);
+      }).catch(iku);
+    }
+    /* 知らせの受け取り役が無ければ、配送手帳と同じ物を同じ範囲に入れ、動き出すまで待つ */
+    function ireru(){
+      return navigator.serviceWorker.getRegistration(BA).then(function(r){
+        return r&&r.scope===location.origin+BA?r:navigator.serviceWorker.register(BA+'sw.js',{scope:BA});
+      }).then(function(r){
+        if(r.active) return r;
+        return new Promise(function(ok,ng){ var w=r.installing||r.waiting; if(!w) return ng();
+          w.addEventListener('statechange',function(){ if(w.state==='activated') ok(r); else if(w.state==='redundant') ng(); }); });
+      });
+    }
+    function yomikomu(){
+      return window.HS?Promise.resolve():new Promise(function(ok,ng){ var e=document.createElement('script'); e.src=BA+'mada.js'; e.onload=ok; e.onerror=ng; document.head.appendChild(e); });
+    }
+  }
 })();
 </script></body></html>
