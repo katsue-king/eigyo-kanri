@@ -5,79 +5,103 @@
 <title>管理者ホーム</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-bucho-192.png"><link rel="apple-touch-icon" href="icon-bucho-180.png">
-<meta name="theme-color" content="#203b59">
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#1b1e24;color:#fff;font:22px/1.7 sans-serif;text-align:center;padding:24px;box-sizing:border-box}button{font:700 26px/1.4 sans-serif;min-height:96px;width:100%;max-width:420px;border:0;border-radius:18px;background:#d9a520;color:#1b1e24;padding:12px;word-break:keep-all}#m{word-break:keep-all}img{width:128px;border-radius:28px}</style>
-</head><body><img src="icon-bucho-192.png" alt=""><div id="m">開いています…</div>
+<meta name="theme-color" content="#1f3b57">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#eef2f6;color:#14212e;font:700 20px/1.5 "Noto Sans JP","Hiragino Sans",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important}
+#m{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#1b1e24;color:#fff;font-size:22px;text-align:center;padding:24px;z-index:5}#m img{width:128px;border-radius:28px}
+#hako,#waku iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#eef2f6}
+#hako{overflow:auto;z-index:1}#hako header{background:#1f3b57;color:#fff;padding:16px;font-size:22px}#hako p{margin:0;padding:10px 16px 0;font-size:18px}#hako div{padding:10px 14px 40px;max-width:640px;margin:0 auto}
+#hako button{display:block;width:100%;min-height:56px;margin:8px 0;padding:12px 14px;background:#fff;border:2px solid #188038;border-radius:14px;color:#188038;text-align:left}#hako button.on{background:#188038;color:#fff}
+#hako i{display:block;height:56px;margin:8px 0;border-radius:14px;background:#dbe3eb}
+#shi{position:fixed;left:10px;right:10px;bottom:14px;z-index:2;background:#13212e;color:#fff;border-radius:14px;padding:12px}#shi button{display:block;width:100%;min-height:56px;margin-top:8px;border:0;border-radius:12px;background:#ffd84a;color:#13212e}
+#akO{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;visibility:hidden;pointer-events:none;background:#17171a;color:#fff}#akO.on{visibility:visible;pointer-events:auto}
+#akM{flex:none;min-height:56px;padding:12px 18px;border:0;background:#0a5fb4;color:#fff;font-size:21px;text-align:left}#akT:not(:empty){flex:none;padding:10px 18px;background:#ffd84a;color:#13212e}
+#akN{flex:1;min-height:0;position:relative}#akN iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#17171a}
+#akW{position:absolute;inset:0;overflow:auto;padding:28px 18px;font-size:23px;background:#17171a;z-index:1}#akW p{margin:0 0 22px}#akW i{display:block;height:84px;margin:0 0 14px;border-radius:12px;background:#33333a}#akW button{display:block;width:100%;min-height:60px;border:2px solid #fff;border-radius:12px;background:transparent}
+</style>
+</head><body>
+<div id="waku"></div>
+<div id="hako" hidden><header>ランチ花梨 配送</header><p id="ho" role="status">新しい画面を読んでいます</p><div id="bo"></div></div>
+<div id="shi" role="status" hidden></div>
+<div id="akO" role="dialog" aria-label="コースの赤字と黒字"><button type="button" id="akM">← 管理者ホームにもどる</button><div id="akT"></div><div id="akN"><div id="akW"></div></div></div>
+<div id="m"><img src="icon-bucho-192.png" alt=""><div id="mt">開いています…</div></div>
 <script>
-// 2026-12-22 管理者ホーム（2026-12-25 までの名前は部長のホーム）の入り口。行き先（合言葉入り）はここには書かず、最初の1回だけ #u= で渡してスマホの中に覚える。
+/* 管理者ホームの入り口（2026-12-25 作り直し。勝江さん「まだおそい」）。
+   前はグーグルの画面へ飛ぶだけで、飛ぶ前に最大5秒待ち、飛んだあとも画面ができるまで何も出なかった。
+   今は：アイコンを押したら、前に見たボタンの名前をすぐ出す。グーグルの画面は後ろの枠で読む。赤字と黒字は、このスマホに置いた前の中身をすぐ出し、裏で新しい物に替える。
+   行き先（合言葉入り）も、印も、数字も、このページには書かない。スマホの中にだけある */
 (function(){
-  var OK=/^https:\/\/script\.google\.com\/a\/macros\/lunchkarin\.com\/s\/[\w-]+\/exec\?/, K='bucho_url', u='', m=document.getElementById('m');
-  try{
-    if(location.hash.indexOf('#u=')===0){
-      u=decodeURIComponent(location.hash.slice(3)); history.replaceState(null,'',location.pathname);
-      if(OK.test(u)){ localStorage.setItem(K,u); m.textContent='このスマホに登録しました'; return; }
-    }
-    u=localStorage.getItem(K)||'';
-  }catch(e){}
-  if(location.hash==='#oku'){ m.textContent=OK.test(u)?'アイコンを置く画面です（登録あり）':'アイコンを置く画面です（まだ登録されていません）'; return; } // 2026-12-25 アイコンを入れ直す時だけ使う
-  if(OK.test(u)) shirase(function(){ location.replace(u); }); else m.textContent='このスマホには、まだ登録されていません';
+var OK=/^https:\/\/script\.google\.com\/a\/macros\/lunchkarin\.com\/s\/([\w-]+)\/exec\?/,K='bucho_url',u='',$=function(i){return document.getElementById(i)},m=$('mt');
+function g(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
+function s(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function x(k){try{localStorage.removeItem(k)}catch(e){}}
+if(location.hash.indexOf('#u=')===0){try{u=decodeURIComponent(location.hash.slice(3))}catch(e){}history.replaceState(null,'',location.pathname);if(OK.test(u)){s(K,u);m.textContent='このスマホに登録しました';return}}
+u=g(K);
+if(location.hash==='#oku'){m.textContent=OK.test(u)?'アイコンを置く画面です（登録あり）':'アイコンを置く画面です（まだ登録されていません）';return}
+if(!OK.test(u)){m.textContent='このスマホには、まだ登録されていません';return}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if(Date.now()-Number(g('bucho_waku_ng'))<864e5){location.replace(u);return} // きのうから今日、枠で開けなかったスマホは、今までの道
+var KEY=new URL(u).searchParams.get('k')||'',API='https://script.google.com/macros/s/'+OK.exec(u)[1]+'/exec',AK=new URL(u);AK.searchParams.set('p','akaji');
 
-  /* 2026-12-25 開くだけで、配送手帳の知らせの登録に入り直る（アイコンを入れ直すと登録が切れ、だれも気づかなかったため）。
-     入れ直すのは、配送手帳の知らせの入れ物（下の BA）の登録だけ。直し方は配送手帳と同じ mada.js の naosu を使い、ここには書き写さない。
-     対象は、前にこのスマホで登録できた本人だけ（hs_reg と hs_n が同じ）。どの道でも必ず1回だけ go して、管理者ホームを開く */
-  function shirase(go){
-    var BA='/haiso-chumon/shirase/', FUN=6e4, sunda=false, toki=0;
-    function g(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
-    function s(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-    function iku(){ if(sunda) return; sunda=true; clearTimeout(toki); go(); }
-    function made(ms){ clearTimeout(toki); toki=setTimeout(iku,ms); } // これ以上は待たせない
-    var N=g('hs_n');
-    if(!N||!g('hs_t')||g('hs_reg')!==N||!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification) return iku();
-    if(Notification.permission==='denied'){ m.textContent='知らせが、スマホの設定で止まっています'; return made(2500); }
-    if(Notification.permission!=='granted'){ // 許可がまだの時だけ、ボタンを1つ。押したら、許可の返事がどうでも管理者ホームは開く
-      m.textContent='知らせが切れています';
-      var b=document.createElement('button'); b.type='button'; b.textContent='知らせをつないで開く'; m.after(b);
-      b.onclick=function(){ b.remove(); m.textContent='「許可」が出たら押してください'; made(6e4);
-        try{ Notification.requestPermission().then(function(){ Notification.permission==='granted'?naosu(true):iku(); }).catch(iku); }catch(e){ iku(); } };
-      return;
-    }
-    made(5000);
-    navigator.serviceWorker.getRegistration(BA).then(function(r){ return r&&r.active?r.pushManager.getSubscription():null; }).then(function(x){
-      if(sunda) return;
-      if(navigator.onLine===false) return iku();
-      if(x&&(Date.now()-Number(g('hs_regT'))<10*FUN||Date.now()-Number(g('bucho_dame'))<2*FUN)) return iku(); // 10分以内に確かめた・2分以内につながらなかった
-      naosu(!x);
-    }).catch(iku);
+/* 1 すぐ出す：前に見たボタンの名前だけ（行き先も鍵も入れない） */
+var mado=null,madoO='',osu='',BO=[];try{BO=JSON.parse(g('bucho_botan')||'[]')}catch(e){}if(!Array.isArray(BO))BO=[];
+$('m').hidden=true;$('hako').hidden=false;
+if(BO.length)BO.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){if(/赤字と黒字/.test(t))return hiraku();osu=t;[].forEach.call($('bo').children,function(c){c.classList.toggle('on',c===b)});$('ho').textContent='開いています…'};$('bo').appendChild(b)});
+else $('bo').innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i>';
 
-    function naosu(kireta){
-      if(sunda) return;
-      if(kireta) m.textContent='知らせをつなぎ直しています…';
-      made(kireta?12000:5000);
-      var hajime=Date.now(), mae=g('hs_regT');
-      s('bucho_dame',String(hajime)); // うまくいったら下で消す
-      ireru().then(yomikomu).then(function(){
-        s('hs_regT','0'); // 配送手帳の「3時間に1回」を待たずに確かめる
-        return window.HS.naosu();
-      }).then(function(n){
-        if(Number(g('hs_regT'))<hajime){ s('hs_regT',mae); return iku(); } // 確かめられなかった。次に開いた時にまたやる
-        s('bucho_dame','0');
-        if(sunda||!n) return iku();
-        m.textContent='知らせをつなぎ直しました'; made(1200);
-      }).catch(iku);
-    }
-    /* 知らせの受け取り役が無ければ、配送手帳と同じ物を同じ範囲に入れ、動き出すまで待つ */
-    function ireru(){
-      return navigator.serviceWorker.getRegistration(BA).then(function(r){
-        return r&&r.scope===location.origin+BA?r:navigator.serviceWorker.register(BA+'sw.js',{scope:BA});
-      }).then(function(r){
-        if(r.active) return r;
-        return new Promise(function(ok,ng){ var w=r.installing||r.waiting; if(!w) return ng();
-          w.addEventListener('statechange',function(){ if(w.state==='activated') ok(r); else if(w.state==='redundant') ng(); }); });
-      });
-    }
-    function yomikomu(){
-      return window.HS?Promise.resolve():new Promise(function(ok,ng){ var e=document.createElement('script'); e.src=BA+'mada.js'; e.onload=ok; e.onerror=ng; document.head.appendChild(e); });
-    }
-  }
+/* 2 グーグルの画面は、後ろの枠で読む。出たら入れ替える。15秒で出なければ、今までの道 */
+var f=document.createElement('iframe');f.title='管理者ホーム';f.allow='geolocation; camera; microphone; clipboard-write; fullscreen; autoplay';f.src=u;$('waku').appendChild(f);
+var tm=setTimeout(function(){if(mado||navigator.onLine===false){$('ho').textContent='電波がなく、読めません';return}s('bucho_waku_ng',String(Date.now()));if(!hi)location.replace(u)},15000);
+function naka1(w){try{for(var i=0;w&&i<4;i++){if(w===f.contentWindow)return true;if(w===w.parent)return false;w=w.parent}}catch(e){}return false}
+addEventListener('message',function(e){var d=e.data;if(!d||!/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin))return;
+ if(d.akajiShi)return uketoru(d);
+ if(!naka1(e.source))return;
+ if(d.kanri==='mieta'){clearTimeout(tm);mado=e.source;madoO=e.origin;$('hako').hidden=true;if(Array.isArray(d.b))s('bucho_botan',JSON.stringify(d.b.slice(0,40).map(function(t){return String(t).slice(0,40)})));if(osu){mado.postMessage({osu:osu},madoO);osu=''}setTimeout(shirase,1500)}
+ else if(d.kanri==='akaji')hiraku();
+ else if(d.kanri==='iku'&&/^https:\/\/(script\.google\.com|docs\.google\.com|katsue-king\.github\.io)\//.test(d.u))location.href=d.u});
+
+/* 3 赤字と黒字。印（hon-shi-b）と中身（hon-naka-b）は、このスマホの中だけ。印が無い・ちがう・7日たった中身は、消して出さない */
+var SK='hon-shi-b',C='hon-naka-b',HEX=/^[0-9a-f]{64}$/,O=$('akO'),W=$('akW'),T=$('akT'),N=$('akN'),hi=0,fr=null,fv='',ban='',dame=0,busy=0,chk=0,matsu=0;
+var B={dare:'このリンクでは<br>開けません。',sumaho:'このスマホでは<br>開けません。',nidaime:'このスマホでは<br>開けません。',yomenai:'いま開けません。',denpa:'つながりませんでした。<br>電波のよい所で<wbr>「もう一度」を<wbr>押してください。',hoka:'別の画面で<wbr>開いています。<br><br>次からは、<wbr>ここですぐ出ます。'};
+function shi(){var v=g(SK);return HEX.test(v)?v:''}
+function kesu(){x(C);[].forEach.call(N.querySelectorAll('iframe'),function(i){i.remove()});fr=null;fv=''}
+function naka(){var k=shi(),t=g(C),c=null;try{c=JSON.parse(t||'null')}catch(e){}if(c&&k&&c.s===k&&c.h&&Math.abs(Date.now()-c.t)<6048e5)return c;if(t||fr)kesu();return null}
+function kumu(c){if(fr&&fv===c.v)return;var i=document.createElement('iframe'),o=fr;i.title='コースの赤字と黒字';i.setAttribute('sandbox','allow-scripts');i.referrerPolicy='no-referrer';i.srcdoc='<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+c.h+'</body></html>';
+ if(o){i.style.visibility='hidden';i.onload=function(){i.style.visibility='';o.remove()}}fr=i;fv=c.v;N.appendChild(i)}
+function miseru(){var c=ban?null:naka(),k,t;T.innerHTML='';W.hidden=!!c;
+ if(c){kumu(c);if(dame){t=new Date(c.t);T.innerHTML='電波がなく、<wbr>確かめられません。<br>'+(t.getMonth()+1)+'月'+t.getDate()+'日<wbr>'+t.getHours()+'時'+('0'+t.getMinutes()).slice(-2)+'分の分です。'}return}
+ k=ban||(dame?'denpa':'');W.innerHTML=k?'<p>'+(B[k]||B.yomenai)+'</p>'+(k==='dare'||k==='hoka'?'':'<button type="button">もう一度</button>'):'<p>読んでいます…</p><i></i><i></i><i></i><i></i><i></i>';
+ var b=W.querySelector('button');if(b)b.onclick=function(){ban='';dame=0;miseru();yomu()}}
+function kiku(k,v){var c=new AbortController(),t=setTimeout(function(){c.abort()},25000);return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'akajiSaki',s:k,k:KEY,v:v}),signal:c.signal,referrerPolicy:'no-referrer',credentials:'omit'}).then(function(r){return r.json()}).finally(function(){clearTimeout(t)})}
+function yomu(){var k=shi(),c=naka();if(busy||!k)return;busy=1;kiku(k,c?c.v:'').then(function(r){busy=0;uke(r||{},k)},function(){busy=0;dame=1;if(hi)miseru()})}
+function uke(r,k){dame=0;ban='';var c;if(shi()!==k){kesu();return}
+ if(r.onaji){c=naka();if(!c)return yomu();c.t=chk=Date.now();s(C,JSON.stringify(c))}
+ else if(r.h){c={s:k,h:r.h,v:r.v||'',t:chk=Date.now()};if(!s(C,JSON.stringify(c)))x(C);if(!hi)kumu(c)}
+ else{kesu();if(/^(sumaho|nidaime|dare)$/.test(r.ng))x(SK);if(hi)ban=r.ng||'yomenai'} // 共有が付いた・印が消された時は、置いた中身も消す
+ if(hi)miseru()}
+/* 印の受け渡し（1回だけ）：今までの画面が開いて、その画面の印をもらう。本物の印かをグーグルに聞いてから、しまう。新しい印は作らないので、席は増えない */
+function uketoru(d){if(!matsu||d.na!=='b'||!HEX.test(d.akajiShi)||shi())return;matsu=0;var k=d.akajiShi;kiku(k,'').then(function(r){if(!r||!r.h||shi())return;if(s(SK,k))uke(r,k)},function(){matsu=1})}
+function hiraku(){if(!shi()){matsu=1;var w=window.open(AK.href,'_blank');if(!w){location.href=AK.href;return}ban='hoka'}else ban='';dame=0;miseru();if(!hi){hi=1;O.classList.add('on');history.pushState({ak:1},'');$('akM').focus({preventScroll:true})}if(shi()&&Date.now()-chk>6e4)yomu()}
+function toji(){hi=0;ban='';O.classList.remove('on')}
+$('akM').onclick=function(){if(history.state&&history.state.ak)history.back();else toji()};
+addEventListener('popstate',function(e){if(hi&&!(e.state&&e.state.ak))toji()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&shi()&&Date.now()-chk>6e5)yomu()});
+if(history.state&&history.state.ak)history.replaceState(null,'');
+var c0=naka();if(c0)kumu(c0);yomu();
+
+/* 4 知らせの登録の入り直し（2026-12-25 12:26 に入れた物と同じ仕事）。ホームが出たあとに裏でやるので、待たせない。
+   直すのは、前にこのスマホで登録できた本人だけ。直し方は配送手帳と同じ mada.js の naosu */
+var zumi=0;
+function shirase(){if(zumi)return;zumi=1;var BA='/haiso-chumon/shirase/',N0=g('hs_n'),H=$('shi');
+ if(!N0||!g('hs_t')||g('hs_reg')!==N0||!('serviceWorker'in navigator)||!('PushManager'in window)||!window.Notification)return;
+ if(Notification.permission==='denied'){H.textContent='知らせが、スマホの設定で止まっています';H.hidden=false;setTimeout(function(){H.hidden=true},6000);return}
+ if(Notification.permission!=='granted'){H.innerHTML='知らせが切れています<button type="button">知らせをつなぐ</button>';H.hidden=false;H.querySelector('button').onclick=function(){H.hidden=true;try{Notification.requestPermission().then(function(){if(Notification.permission==='granted')naosu()})}catch(e){}};return}
+ navigator.serviceWorker.getRegistration(BA).then(function(r){return r&&r.active?r.pushManager.getSubscription():null}).then(function(y){
+  if(navigator.onLine===false||y&&(Date.now()-Number(g('hs_regT'))<6e5||Date.now()-Number(g('bucho_dame'))<12e4))return;return naosu()}).catch(function(){});
+ function naosu(){var t0=Date.now(),mae=g('hs_regT');s('bucho_dame',String(t0));
+  return ireru().then(yomikomu).then(function(){s('hs_regT','0');return window.HS.naosu()}).then(function(n){if(Number(g('hs_regT'))<t0){s('hs_regT',mae);return}s('bucho_dame','0');if(n){H.textContent='知らせをつなぎ直しました';H.hidden=false;setTimeout(function(){H.hidden=true},2500)}}).catch(function(){})}
+ function ireru(){return navigator.serviceWorker.getRegistration(BA).then(function(r){return r&&r.scope===location.origin+BA?r:navigator.serviceWorker.register(BA+'sw.js',{scope:BA})}).then(function(r){if(r.active)return r;return new Promise(function(ok,ng){var w=r.installing||r.waiting;if(!w)return ng();w.addEventListener('statechange',function(){if(w.state==='activated')ok(r);else if(w.state==='redundant')ng()})})})}
+ function yomikomu(){return window.HS?Promise.resolve():new Promise(function(ok,ng){var e=document.createElement('script');e.src=BA+'mada.js';e.onload=ok;e.onerror=ng;document.head.appendChild(e)})}}
 })();
 </script></body></html>
