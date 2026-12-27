@@ -119,8 +119,8 @@ function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+
 function md(d){return (d.getMonth()+1)+'月'+d.getDate()+'日（'+WD.charAt(d.getDay())+'）'}
 function sei(n){return String(n).split(/[\s　]/)[0]}
 function tsumeru(t){return String(t).replace(/[^\u3040-\u30ff\u3400-\u9fffa-zA-Z0-9０-９]/g,'')}
-/* 聞きまちがい。勝江さんの言葉で本当に起きた物だけ */
-function naosu1(q){return q.replace(/木田|北田/g,'喜田').replace(/川本/g,'川元').replace(/深刻/g,'申告').replace(/レイビー|DB|ＤＢ/g,'デービー').replace(/対馬|津島/g,'對馬').replace(/上野さん/g,'上埜さん').replace(/カライン|かりん/g,'kaline')}
+/* 聞きまちがい。人の名前の分は、このページに書かず、後ろの枠からもらう（公開のページに名前を出さない） */
+function naosu1(q){q=q.replace(/深刻/g,'申告').replace(/レイビー|DB|ＤＢ/g,'デービー').replace(/カライン|かりん/g,'kaline');((ND&&ND.kiki)||[]).forEach(function(a){q=q.split(a[0]).join(a[1])});return q}
 function itsu(q){var m;if(/明後日|あさって/.test(q))return hi0(2);if(/明日|あした|あす/.test(q))return hi0(1);if(/昨日|きのう/.test(q))return hi0(-1);
  if(m=/(\d{1,2})日/.exec(q)){for(var i=-7;i<28;i++)if(hi0(i).getDate()===+m[1])return hi0(i)}
  if(m=/([日月火水木金土])曜/.exec(q)){for(var j=/来週/.test(q)?7-(hi0(0).getDay()+6)%7:0;j<21;j++)if(WD.charAt(hi0(j).getDay())===m[1])return hi0(j)}
@@ -129,13 +129,13 @@ function hito(d){var EI=ND.staff.map(function(s){return s.eigyo}),r=((ND.kin||{}
 function deta(d){return !!(ND&&ND.kin&&ND.kin.covered&&ND.kin.covered[ymd(d)])}
 function gyo(a,b,c){return'<div class="l"><span>'+esc(a)+(c?'<small>'+esc(c)+'</small>':'')+'</span><b>'+esc(b)+'</b></div>'}
 /* 画面の名前。言葉→押すボタンの字（決まった並びで、先に合った物） */
-var GA=[[/申告/,/川元/,/川元さんの申告/],[/申告/,/喜田/,/喜田さんの申告/],[/残業/,/本社|姫路|日鉄|三田|滝野/,'残業'],[/クレーム|苦情/,0,/^クレームの画面/],[/赤字|黒字|損益/,0,/赤字と黒字/],[/整備|オイル|タイヤ|車検/,0,/車の整備/],[/走った跡|足跡/,0,/走った跡$/],[/申請書/,0,/新規申請書/],[/事務所/,0,/^事務所の動き/],[/注文/,0,/配送注文/],[/月交代/,0,/月交代/],[/追加/,0,/追加を受ける/],[/手洗い/,0,/手洗い/],[/控え/,0,/控えの配送表/],[/お知らせ/,0,/お知らせを送る/],[/残のやり|残のやりとり/,0,/残のやりとり/],[/販売残|かんたん入力|販売数/,0,/販売残/],[/山本.*シフト|シフト.*(組|直)/,0,/山本さんのシフト/],[/管理/,/手帳/,/^営業手帳管理/],[/営業手帳/,0,/^営業手帳$/],[/数字の/,0,/^配送部の数字/],[/取り組み|一覧ボード/,0,/^取り組み/],[/やりたい/,0,/^こんなこと/],[/作りたい|やり取り/,0,/作りたい物/],[/kaline|トーク/i,0,/kaline/]];
+var GA=[[/残業/,/本社|姫路|日鉄|三田|滝野/,'残業'],[/クレーム|苦情/,0,/^クレームの画面/],[/赤字|黒字|損益/,0,/赤字と黒字/],[/整備|オイル|タイヤ|車検/,0,/車の整備/],[/走った跡|足跡/,0,/走った跡$/],[/申請書/,0,/新規申請書/],[/事務所/,0,/^事務所の動き/],[/注文/,0,/配送注文/],[/月交代/,0,/月交代/],[/追加/,0,/追加を受ける/],[/手洗い/,0,/手洗い/],[/控え/,0,/控えの配送表/],[/お知らせ/,0,/お知らせを送る/],[/残のやり|残のやりとり/,0,/残のやりとり/],[/販売残|かんたん入力|販売数/,0,/販売残/],[/管理/,/手帳/,/^営業手帳管理/],[/営業手帳/,0,/^営業手帳$/],[/数字の/,0,/^配送部の数字/],[/取り組み|一覧ボード/,0,/^取り組み/],[/やりたい/,0,/^こんなこと/],[/作りたい|やり取り/,0,/作りたい物/],[/kaline|トーク/i,0,/kaline/]];
 var MB=['事務所の動き（今日）','配送部の数字の1枚','取り組みの一覧ボード','こんなことやりたい','クレームの画面','営業手帳（管理）'];
-function gamen(q){var L=BO.concat(MB);for(var i=0;i<GA.length;i++){var a=GA[i];if(!a[0].test(q)||a[1]&&!a[1].test(q))continue;if(a[2]==='残業')return'残業:'+a[1].exec(q)[0];
+function gamen(q){var L=BO.concat(MB),m;for(var h=0;h<L.length;h++)if((m=/([\u3400-\u9fff]+)さんの(申告|シフト)/.exec(L[h]))&&q.indexOf(m[1])>=0&&q.indexOf(m[2])>=0)return L[h];for(var i=0;i<GA.length;i++){var a=GA[i];if(!a[0].test(q)||a[1]&&!a[1].test(q))continue;if(a[2]==='残業')return'残業:'+a[1].exec(q)[0];
   for(var j=0;j<L.length;j++)if(a[2].test(tsumeru(L[j])))return L[j]}return''}
 /* 答え。{h:出す字} か {g:開くボタン}。分からない時は null */
 function kotae(q0){var q=naosu1(q0),z=tsumeru(q),d=itsu(q),k=gamen(q);if(k)return{g:k};
- if(/申告/.test(q))return{h:'<h3>だれの申告ですか</h3><p>「川元さんの申告」のように<wbr>言ってください。</p>'};
+ if(/申告/.test(q))return{h:'<h3>だれの申告ですか</h3><p>「〇〇さんの申告」のように<wbr>言ってください。</p>'};
  if(/残業/.test(q))return{h:'<h3>どこの残業ですか</h3><p>「姫路の残業」のように<wbr>言ってください。</p>'};
  if(/回収/.test(q)&&ND&&!/夢前|夢咲/.test(q)){var K=ND.kaishu||{},ks=[];Object.keys(K).forEach(function(a){K[a].forEach(function(x){ks.push(gyo(x.cust,a,x.gen))})});return{h:'<h3>'+(ks.length?'回収待ちは'+ks.length+'件です':'回収待ちはありません')+'</h3>'+ks.join('')}}
  if(/訳|理由|なぜ|なんで|どうして|増え|減っ|比べ/.test(q)||!ND)return null;
@@ -155,7 +155,7 @@ function ihen(){var o=[],n=0,K=(ND&&ND.kaishu)||{};if(!ND)return'<button type="b
  [0,1].forEach(function(i){var d=hi0(i),w=i?'明日':'今日';if(!deta(d)){o.push([w+'のシフト表が無い',md(d)+'の分が、まだ出ていません',w+'のシフト']);return}var A=hito(d),y=A.filter(function(v){return v.k==='yasumi'}),r=A.filter(function(v){return v.k==='rote'});
   if(y.length&&!r.length)o.push([w+'は休み'+y.length+'人、ローテ0人','代わりのローテがいません',w+'の休みは'])});
  return o.length?o.map(function(x){return'<button type="button" class="i" data-k="'+esc(x[2])+'"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</button>'}).join(''):'<button type="button" class="i ok"><b>ありません</b></button>'}
-function egaku(){$('koeD').textContent=md(hi0(0));$('koeI').innerHTML=ihen();var e=ND&&ND.staff[ND.staff.length-1];$('koeR').innerHTML=['明日の'+(e?e.eigyo:'三田')+'、だれ走ってる？','明日の休みは？','川元さんの申告'].map(function(t){return'<button type="button" class="r" data-k="'+esc(t)+'">「'+esc(t)+'」</button>'}).join('')}
+function egaku(){$('koeD').textContent=md(hi0(0));$('koeI').innerHTML=ihen();var e=ND&&ND.staff[ND.staff.length-1];$('koeR').innerHTML=['明日の'+(e?e.eigyo:'三田')+'、だれ走ってる？','明日の休みは？'].concat(BO.map(function(t){return(/[\u3400-\u9fff]+さんの申告/.exec(t)||[])[0]}).filter(Boolean).slice(-1)).map(function(t){return'<button type="button" class="r" data-k="'+esc(t)+'">「'+esc(t)+'」</button>'}).join('')}
 /* 出す・開く */
 function dasu(h){$('koeP').hidden=false;$('koeA').innerHTML=h;$('koeA').scrollTop=0}
 function akeru(n){if(/赤字と黒字/.test(n)){koeToji();return hiraku()}dasu('<h3><wbr>'+esc(n.replace(/^[^\u3040-\u9fffa-z0-9]+/i,'').replace('残業:','残業　'))+'を<wbr>開いています</h3>');if(mado)mado.postMessage({osu:n},madoO);else osu=n;
@@ -180,7 +180,7 @@ $('koe').onclick=function(e){var b=e.target.closest('[data-k]');if(b)kotaeru([b.
 $('koeQ').addEventListener('input',function(){tomeru();clearTimeout(koeT);var t=this.value.trim();if(t.length>1)koeT=setTimeout(function(){kotaeru([t])},1000)});
 $('koeQ').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&this.value.trim())kotaeru([this.value.trim()])});
 document.addEventListener('visibilitychange',function(){if(document.hidden)koeToji()});addEventListener('pageshow',function(e){if(e.persisted)koeToji()});
-function nakaUke(d){if(!d||!Array.isArray(d.staff))return;ND={staff:d.staff,kin:d.kin,kaishu:d.kaishu};s(KN,JSON.stringify(ND));egaku();if(matsuL)kotaeru(matsuL)}
+function nakaUke(d){if(!d||!Array.isArray(d.staff))return;ND={staff:d.staff,kin:d.kin,kaishu:d.kaishu,kiki:d.kiki};s(KN,JSON.stringify(ND));egaku();if(matsuL)kotaeru(matsuL)}
 egaku();$('koe').hidden=false;
 
 
