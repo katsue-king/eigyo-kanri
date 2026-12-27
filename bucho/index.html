@@ -31,6 +31,8 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 #koe .r{display:block;width:100%;min-height:54px;margin:0 0 8px;border:0;border-radius:14px;background:#eaf1f8;padding:8px 14px;text-align:left;font-size:19px}#koeZ{width:100%;min-height:64px;margin:12px 0 30px;border:3px solid #1f3b57;border-radius:16px;background:#fff;font-size:22px}
 #koeP{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;background:#fff;color:#14212e;word-break:auto-phrase;line-break:strict;overflow-wrap:normal}#koeP>div{width:100%;max-width:640px;margin:0 auto;padding:12px 16px}#koeP .t{background:#1f3b57;max-width:none}#koeQ{display:block;width:100%;max-width:608px;margin:0 auto;min-height:56px;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-size:21px;background:#fff;color:#14212e}
 #koeA{flex:1;overflow:auto}#koeA h3{font-size:27px;line-height:1.35;margin:4px 0 12px}#koeA h4{font-size:19px;margin:16px 0 0;color:#465a6e}#koeA p{margin:0 0 12px;font-size:18px}#koeA .l{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #eaf1f8;padding:9px 0;font-size:21px}#koeA .l b{font-size:23px;text-align:right}#koeA small{display:block;font-size:16px;color:#465a6e}
+#koeB2{display:block;width:100%;margin:4px 0 12px;padding:12px 14px;border:3px solid #0a5fb4;border-radius:14px;font:inherit;font-size:22px;line-height:1.5;background:#fff;color:#14212e;resize:none}#koeS{width:100%;min-height:84px;border:0;border-radius:20px;background:#1d6337;color:#fff;font-size:30px}#koeS:disabled{background:#5c6f82}#koeH,#koeA .kh{display:block;width:100%;min-height:60px;margin:10px 0;border:0;border-radius:14px;background:#eaf1f8;font-size:21px;text-align:left;padding:8px 14px}#koeH{text-align:center;font-size:19px}#koeE:not(:empty){margin-top:12px;color:#b3261e;font-size:20px}
+#koeA .kr{display:block;width:100%;text-align:left;border:0;border-bottom:2px solid #eaf1f8;background:none;padding:12px 0;overflow-wrap:anywhere}#koeA .kr b{font-size:23px;color:#0a5fb4}#koeA .kr span,#koeA .kb{display:block;font-size:20px;white-space:pre-wrap;margin-top:4px}
 #koeP .b{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}#koeP .b button{min-height:66px;border:0;border-radius:18px;font-size:22px;background:#eaf1f8}#koeP .b #koeN{background:#0a5fb4;color:#fff}
 #koeA i{display:inline-block;width:22px;height:22px;border-radius:50%;background:#d93025;margin-right:12px;animation:koe 1s infinite alternate}@keyframes koe{to{opacity:.3}}@media(prefers-reduced-motion:reduce){#koeA i{animation:none}}
 #koeB{position:fixed;right:12px;bottom:16px;z-index:2;width:76px;height:76px;border:0;border-radius:50%;background:#0a5fb4;color:#fff;box-shadow:0 3px 10px #0006;display:grid;place-items:center}
@@ -120,7 +122,7 @@ function md(d){return (d.getMonth()+1)+'月'+d.getDate()+'日（'+WD.charAt(d.ge
 function sei(n){return String(n).split(/[\s　]/)[0]}
 function tsumeru(t){return String(t).replace(/[^\u3040-\u30ff\u3400-\u9fffa-zA-Z0-9０-９]/g,'')}
 /* 聞きまちがい。人の名前の分は、このページに書かず、後ろの枠からもらう（公開のページに名前を出さない） */
-function naosu1(q){q=q.replace(/深刻/g,'申告').replace(/レイビー|DB|ＤＢ/g,'デービー').replace(/カライン|かりん/g,'kaline');((ND&&ND.kiki)||[]).forEach(function(a){q=q.split(a[0]).join(a[1])});return q}
+function naosu1(q){q=q.replace(/深刻/g,'申告').replace(/レイビー|DB|ＤＢ/g,'デービー').replace(/仮の(?=中)|借りの(?=中)|かりの(?=中)/g,'kalineの').replace(/カライン|かりん|カリン|(ランチ)?花梨|華林|火鈴|佳林|かーりん|カーリン/g,function(a){return/^ランチ/.test(a)?a:'kaline'});((ND&&ND.kiki)||[]).forEach(function(a){q=q.split(a[0]).join(a[1])});return q}
 function itsu(q){var m;if(/明後日|あさって/.test(q))return hi0(2);if(/明日|あした|あす/.test(q))return hi0(1);if(/昨日|きのう/.test(q))return hi0(-1);
  if(m=/(\d{1,2})日/.exec(q)){for(var i=-7;i<28;i++)if(hi0(i).getDate()===+m[1])return hi0(i)}
  if(m=/([日月火水木金土])曜/.exec(q)){for(var j=/来週/.test(q)?7-(hi0(0).getDay()+6)%7:0;j<21;j++)if(WD.charAt(hi0(j).getDay())===m[1])return hi0(j)}
@@ -158,10 +160,10 @@ function ihen(){var o=[],n=0,K=(ND&&ND.kaishu)||{};if(!ND)return'<button type="b
 function egaku(){$('koeD').textContent=md(hi0(0));$('koeI').innerHTML=ihen();var e=ND&&ND.staff[ND.staff.length-1];$('koeR').innerHTML=['明日の'+(e?e.eigyo:'三田')+'、だれ走ってる？','明日の休みは？'].concat(BO.map(function(t){return(/[\u3400-\u9fff]+さんの申告/.exec(t)||[])[0]}).filter(Boolean).slice(-1)).map(function(t){return'<button type="button" class="r" data-k="'+esc(t)+'">「'+esc(t)+'」</button>'}).join('')}
 /* 出す・開く */
 function dasu(h){$('koeP').hidden=false;$('koeA').innerHTML=h;$('koeA').scrollTop=0}
-function akeru(n){if(/赤字と黒字/.test(n)){koeToji();return hiraku()}dasu('<h3><wbr>'+esc(n.replace(/^[^\u3040-\u9fffa-z0-9]+/i,'').replace('残業:','残業　'))+'を<wbr>開いています</h3>');if(mado)mado.postMessage({osu:n},madoO);else osu=n;
+function akeru(n){if(/赤字と黒字/.test(n)){koeToji();return hiraku()}if(/kaline/.test(n)&&karinAru()){dasu('<h3>kalineを<wbr>開いています</h3>');location.href=KURL;return}dasu('<h3><wbr>'+esc(n.replace(/^[^\u3040-\u9fffa-z0-9]+/i,'').replace('残業:','残業　'))+'を<wbr>開いています</h3>');if(mado)mado.postMessage({osu:n},madoO);else osu=n;
  clearTimeout(machi);machi=setTimeout(function(){if(!$('koeP').hidden)dasu('<h3>開けませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')},16000)}
 var matsuL=null;
-function kotaeru(L){clearTimeout(koeT);matsuL=null;if(!mado&&!BO.length){matsuL=L;$('koeQ').value=naosu1(L[0]);$('koeQ').blur();dasu('<h3>読んでいます…</h3>');clearTimeout(machi);machi=setTimeout(function(){matsuL=null;dasu('<h3>つながりませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')},16000);return}clearTimeout(machi);var r=null,t=L[0];for(var i=0;i<L.length&&!r;i++){r=kotae(L[i]);if(r)t=L[i]}$('koeQ').value=naosu1(t);$('koeQ').blur();if(!r)return dasu('<h3>まだ答えられません</h3><p>今答えられるのは、シフト・休み・回収待ちと、画面を開く事です。</p>');r.g?akeru(r.g):dasu(r.h)}
+function kotaeru(L){clearTimeout(koeT);if(karinKiku(L))return;matsuL=null;if(!mado&&!BO.length){matsuL=L;$('koeQ').value=naosu1(L[0]);$('koeQ').blur();dasu('<h3>読んでいます…</h3>');clearTimeout(machi);machi=setTimeout(function(){matsuL=null;dasu('<h3>つながりませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')},16000);return}clearTimeout(machi);var r=null,t=L[0];for(var i=0;i<L.length&&!r;i++){r=kotae(L[i]);if(r)t=L[i]}$('koeQ').value=naosu1(t);$('koeQ').blur();if(!r)return dasu('<h3>まだ答えられません</h3><p>今できるのは、シフト・休み・回収待ち、画面を開く、kalineで送る・探す、です。</p>');r.g?akeru(r.g):dasu(r.h)}
 function tomeru(){if(rec){var r=rec;rec=null;try{r.abort()}catch(e){}}}
 function hanasu(){tomeru();$('koeQ').value='';if(!SR)return uchi('声が使えません');dasu('<h3><i></i>どうぞ、話してください</h3>');
  var r=rec=new SR(),L=null,bad='';r.lang='ja-JP';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
@@ -170,7 +172,7 @@ function hanasu(){tomeru();$('koeQ').value='';if(!SR)return uchi('声が使え�
  r.onend=function(){if(rec!==r)return;rec=null;var t=$('koeQ').value.trim();if(t)return kotaeru([t]);uchi(/not-allowed/.test(bad)?'マイクが<br>許可されていません':bad==='network'?'電波がなく、<wbr>聞き取れません':'声が聞こえませんでした')};
  try{r.start()}catch(e){rec=null;uchi('マイクが始まりません')}}
 function uchi(m){dasu('<h3>'+m+'</h3><p>上の欄に、字で入れても答えます。</p>')}
-function koeToji(){matsuL=null;tomeru();clearTimeout(koeT);clearTimeout(machi);osu='';$('koeP').hidden=true}
+function koeToji(){kban++;matsuL=null;tomeru();clearTimeout(koeT);clearTimeout(machi);osu='';$('koeP').hidden=true}
 var zen0=false,kasa=false;function zenbu(v){zen0=v;$('koe').hidden=v||kasa;$('koeB').hidden=!v||kasa}
 /* 申告などは、後ろの枠の中に重なって開く。その間は声の画面をどけ、閉じたらホームにもどす */
 function kasane(v){kasa=v;if(v)koeToji();zenbu(zen0)}
@@ -181,7 +183,62 @@ $('koeQ').addEventListener('input',function(){tomeru();clearTimeout(koeT);var t=
 $('koeQ').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&this.value.trim())kotaeru([this.value.trim()])});
 document.addEventListener('visibilitychange',function(){if(document.hidden)koeToji()});addEventListener('pageshow',function(e){if(e.persisted)koeToji()});
 function nakaUke(d){if(!d||!Array.isArray(d.staff))return;ND={staff:d.staff,kin:d.kin,kaishu:d.kaishu,kiki:d.kiki};s(KN,JSON.stringify(ND));egaku();if(matsuL)kotaeru(matsuL)}
-egaku();$('koe').hidden=false;
+/* 6 かりん（2026-12-27 立案者：勝江さん「誰々に何々送って」「だれが何を言っていたか」）
+   かりんの画面を見えない所で開き、かりん自身の「送る」「探す」を呼ぶ。印や文は、このページには残さない。送る前に、必ず1回「送る」を押す */
+var KURL='/haiso-chumon/shirase/talk/',kf=null,kban=0,OKURI=/(送って|送っといて|送信して|おくって|伝えて|伝えといて|連絡して|言っといて|知らせて|送りたい)(ください|おいて|くれ|ほしい|ね|よ|ん?だ?けど)*$/,ITTA=/言って(い)?(た|る)|言った|言うて(た|る)|話して(い)?(た|る)|話した|書いて(い)?(た|る)|何て|なんて|探して/;
+function karinAru(){return!!(g('tt_k')&&g('tt_p')||g('tk_k')&&g('tk_p'))}
+/* ここから下の関数は、かりんの画面の中で動く */
+function KARIN(){if(self.KOE)return;var hyoji=function(m){return m.del?'':mijika(m.text)};
+ self.KOE={jun:function(){return!!(db&&me&&me.name&&Object.keys(ROOMS).length&&(((ZEN&&ZEN.people)||ORG.people||[]).some(function(x){return x.p&&x.p!==P})))},
+ aite:function(){var a=((ZEN&&ZEN.people)||ORG.people||[]).filter(function(x){return x.p&&x.p!==P}),m={};a=a.filter(function(x){if(m[x.p])return false;m[x.p]=1;return kakeru({members:[P,x.p]})}).map(function(x){return{p:x.p,n:x.name}});
+  Object.keys(ROOMS).forEach(function(id){var r=ROOMS[id];if(r.kind==='g'&&kakeru(r))a.push({r:id,n:roomName(r),k:(r.members||[]).length-1})});return a},
+ bango:function(){return db.collection('rooms').doc().id},
+ naosu:function(t){try{return naosu(t).s}catch(e){return t}},
+ okuru:async function(a,t,mid){var id=a.r;if(!id){var ms=[P,a.p].sort();id='d_'+ms.join('_');if(!ROOMS[id]){var x={kind:'d',members:ms,by:P,at:firebase.firestore.FieldValue.serverTimestamp(),unread:{}};await db.doc('rooms/'+id).set(x);if(!ROOMS[id])ROOMS[id]=x}}return okuru(t,null,id,null,mid)},
+ sagasu:async function(w,dare,k){var H=[],q=w.map(FU2);await Promise.all(Object.keys(ROOMS).map(async function(id){var r=ROOMS[id],j=(r.joined||{})[P],c=db.collection('rooms/'+id+'/messages');if(j)c=c.where('at','>=',j);var s=await c.orderBy('at','desc').limit(500).get();
+   s.docs.forEach(function(d){var m=d.data({serverTimestamps:'estimate'}),t=tms(m.at),b=hyoji(m),f=FU2(b),n=q.filter(function(x){return f.includes(x)}).length;if(!b||SHIZUKA.test(m.text)||k&&(t<k[0]||t>=k[1])||dare.length&&dare.indexOf(m.from)<0||q.length&&!n)return;H.push({r:id,h:r.kind==='g'?roomName(r):r.members.filter(function(p){return p!==P}).map(nameOf)[0]+'さんとの1対1',n:m.from===P?'自分':m.fromName||nameOf(m.from),t:t,b:b.slice(0,300),s:n})})}));
+  return H.sort(function(a,b){return b.s-a.s||b.t-a.t}).slice(0,30)}}}
+function karinWaku(){if(kf)return;kf=document.createElement('iframe');kf.title='kaline';kf.tabIndex=-1;kf.setAttribute('aria-hidden','true');kf.style.cssText='position:fixed;left:-3000px;top:0;width:390px;height:700px;border:0;visibility:hidden';
+ kf.onload=function(){try{var d=kf.contentDocument,e=d.createElement('script');e.textContent='('+KARIN+')()';d.body.appendChild(e)}catch(z){}};kf.src=KURL;document.body.appendChild(kf)}
+function karin(f){if(!karinAru()){dasu('<h3>このスマホの<wbr>kalineが<br>まだ使えません</h3><p>「かりん出して」で<wbr>1回開いてから、<br>話してください。</p>');return}
+ karinWaku();var b=++kban,t0=Date.now();(function mi(){if(b!==kban)return;var k=null;try{k=kf.contentWindow.KOE;k=k&&k.jun()&&k.aite().length?k:null}catch(e){}
+  if(k)return f(k,b);if(Date.now()-t0>20000)return dasu('<h3>kalineに<wbr>つながりません</h3><p>電波のよい所で、もう一度話してください。</p>');setTimeout(mi,150)})();
+ setTimeout(function(){if(b===kban&&/話してください|^$/.test($('koeA').textContent))dasu('<h3>kalineに<wbr>つないでいます…</h3>')},120)}
+function yobu(a,q){var n=a.n.replace(/[\s　]/g,''),s=sei(a.n),m=a.n.split(/[\s　]/)[1]||'';if(q.indexOf(n)>=0)return n;if(a.r)return'';if(m&&m.length>1&&q.indexOf(m)>=0)return m;return s.length&&q.indexOf(s)>=0?s:''}
+function kiru(t){return t.replace(/^[\s、。,]+|[\s、。,]+$/g,'')}
+/* かりんの話なら true。L＝聞き取りの候補 */
+function karinKiku(L){var q=naosu1(L[0]).replace(/[。？?！!\s　]+$/,''),ka=/kaline/.test(q);
+ if(OKURI.test(q)&&(ka||/(に|へ|宛)/.test(q))&&!/申請書|お知らせ/.test(q)){$('koeQ').value=q;$('koeQ').blur();dasu('<h3>kalineに<wbr>つないでいます…</h3>');karin(function(k){okuriJunbi(k,q)});return true}
+ if(ITTA.test(q)&&(ka||!/シフト|申告|クレーム/.test(q))){$('koeQ').value=q;$('koeQ').blur();dasu('<h3>探しています…</h3>');karin(function(k,b){sagashi(k,b,q)});return true}
+ return false}
+function okuriJunbi(k,q){var A=k.aite(),t=q.replace(OKURI,'').replace(/kaline(の中)?(で|に|から|を使って)?[、\s]*/g,''),H=[],i0=1e9;
+ A.forEach(function(a){var y=yobu(a,t);if(!y)return;var m=new RegExp(y.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(さん|くん|ちゃん|部長|社長|工場長|エリア長|のグループ|グループ|のみんな|みんな)*(に|へ|宛てに|宛に|あてに)').exec(t);if(!m)return;if(m.index<i0){i0=m.index;H=[]}if(m.index===i0)H.push({a:a,m:m[0]})});
+ var L=H.reduce(function(x,h){return Math.max(x,h.m.length)},0);H=H.filter(function(h){return h.m.length===L});
+ var bun=H.length?kiru(t.slice(0,i0)+t.slice(i0+L)):kiru(t);bun=k.naosu(kiru(bun.replace(/(っていう風に|というふうに|っていうふうに|という風に|って|と|を)$/,'')));
+ kakunin(k,H.map(function(h){return h.a}),bun,!H.length)}
+function yobina(a){return a.r?a.n+(/グループ$/.test(a.n)?'':'のグループ')+'（'+a.k+'人）':a.n+'さん'}
+/* 送る前の1枚。相手と文を大きく出し、「送る」を1回押す */
+function kakunin(k,H,bun,nai){var A=k.aite(),e=H.length===1?H[0]:null,mid=k.bango(),oku=0;
+ function kaku(){var L=e?[]:H.length?H:A,v=$('koeB2')?$('koeB2').value:bun;
+  $('koeA').innerHTML=(e?'<h3>'+(e.r?esc(yobina(e).replace(/（.*/,''))+'<br>'+e.k+'人に送りますか':esc(yobina(e))+'に<br>送りますか')+'</h3>':'<h3>'+(nai?'だれに送りますか':'どちらに送りますか')+'</h3>'+L.map(function(a,i){return'<button type="button" class="kh" data-i="'+i+'">'+esc(yobina(a))+'</button>'}).join(''))+'<textarea id="koeB2" rows="4" aria-label="送る文" placeholder="送る文"></textarea>'+(e?'<button type="button" id="koeS">送る</button><button type="button" id="koeH">相手を変える</button>':'')+'<p id="koeE" role="alert"></p>';
+  $('koeB2').value=v;[].forEach.call($('koeA').querySelectorAll('.kh'),function(b){b.onclick=function(){e=L[+b.getAttribute('data-i')];mid=k.bango();kaku()}});
+  if(e){$('koeH').onclick=function(){if(oku)return;e=null;H=[];nai=1;kaku()};$('koeS').onclick=okuru}}
+ function okuru(){var t=$('koeB2').value.trim(),b=kban,S=$('koeS'),E=$('koeE');if(oku)return;E.textContent='';if(!t){E.textContent='送る文を入れてください';$('koeB2').focus();return}
+  if(navigator.onLine===false){E.textContent='電波がありません。まだ送っていません';return}
+  oku=1;S.disabled=true;S.textContent='送っています…';$('koeB2').readOnly=true;var owari=0,to=setTimeout(function(){if(owari||b!==kban)return;owari=1;dasu('<h3>届いたか<wbr>分かりません</h3><p>電波が弱いようです。二重にならないよう、kalineを開いて見てください。</p>')},15000);
+  k.okuru(e,t,mid).then(function(ok){if(owari)return;owari=1;clearTimeout(to);if(b!==kban)return;if(ok)dasu('<h3>'+esc(yobina(e))+'に<wbr>送りました</h3><p class="kb">'+esc(t)+'</p>');else dame()},function(){if(owari)return;owari=1;clearTimeout(to);if(b===kban)dame()})}
+ function dame(){oku=0;$('koeS').disabled=false;$('koeS').textContent='送る';$('koeB2').readOnly=false;$('koeE').textContent='送れませんでした。もう一度押してください'}
+ dasu('');kaku()}
+function kikan(q){var d=function(a,b){return[+hi0(a),+hi0(b)]},w=(hi0(0).getDay()+6)%7;if(/先週/.test(q))return d(-w-7,-w);if(/今週/.test(q))return d(-w,1);if(/一昨日|おととい/.test(q))return d(-2,-1);if(/昨日|きのう/.test(q))return d(-1,0);if(/今日|今朝/.test(q))return d(0,1);
+ var m=/(\d{1,2})日/.exec(q)||/([日月火水木金土])曜/.exec(q);if(m)for(var i=0;i>-31;i--){var x=hi0(i);if(x.getDate()===+m[1]||WD.charAt(x.getDay())===m[1])return d(i,i+1)}return null}
+function sagashi(k,b,q){var A=k.aite().filter(function(a){return a.p}),z=q.replace(/kaline(の中)?(で|に|から)?/g,' '),dare=[],na=[],kk=kikan(z);
+ A.forEach(function(a){var y=yobu(a,z);if(!y)return;if(new RegExp(y+'(さん|くん|ちゃん)?(の|につ)').test(z))return;dare.push(a.p);if(na.indexOf(y)<0)na.push(y)});
+ na.sort(function(a,b){return b.length-a.length}).forEach(function(y){z=z.split(y).join(' ')});
+ var w=z.replace(ITTA,' ').replace(/\d{1,2}月|\d{1,2}日|[日月火水木金土]曜日?|先週|今週|一昨日|おととい|昨日|きのう|今日|今朝|最近/g,' ').replace(/誰々|だれだれ|誰か|だれか|誰|だれ|何々|何か|なにか|何|なに|のこと|の事|の話|の件|について|っていう|という|とかって|とか|教えて|見せて|出して|ください|さん|くん|みんな|内容|やつ|言って|話/g,' ').split(/[\s　、。のはがをにでとてもっかた]+/).filter(function(x){x=tsumeru(x);return x.length>1||/[\u3400-\u9fff]/.test(x)});
+ k.sagasu(w,dare,kk).then(function(R){if(b!==kban)return;var jo=[na.map(function(n){return n+'さん'}).join('・'),w.map(function(x){return'「'+x+'」'}).join('')].filter(Boolean).join('　');
+  $('koeA').innerHTML='<h3>'+(jo?esc(jo)+'<br>':'')+(R.length?(R.length>=30?'新しい30件':R.length+'件ありました'):'見つかりません')+'</h3>'+(R.length?'':'<p>自分が入っているトークの中だけを探しています。</p>')+R.map(function(x){var d=new Date(x.t);return'<button type="button" class="kr" data-r="'+esc(x.r)+'"><b>'+esc(x.n)+(x.n==='自分'?'':'さん')+'</b><small>'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+'　'+esc(x.h)+'</small><span>'+esc(x.b)+'</span></button>'}).join('');$('koeA').scrollTop=0;
+  [].forEach.call($('koeA').querySelectorAll('.kr'),function(e){e.onclick=function(){location.href=KURL+'#talk/'+e.getAttribute('data-r')}})},function(){if(b===kban)dasu('<h3>探せませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')})}
+egaku();$('koe').hidden=false;setTimeout(function(){if(karinAru())karinWaku()},4000);
 
 
 /* 4 知らせの登録の入り直し（2026-12-25 12:26 に入れた物と同じ仕事）。ホームが出たあとに裏でやるので、待たせない。
