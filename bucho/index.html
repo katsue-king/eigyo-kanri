@@ -113,7 +113,7 @@ var c0=naka();if(c0)kumu(c0);yomu();
 /* 5 声で聞く（2026-12-27 立案者：勝江さん「知りたい事を音声入力で言ったら、その情報が出る」「ボタン何個押させんの？」）
    押すのは1回だけ。話し終わったら、シフトの答えはここに出し、画面の名前なら、その画面をそのまま開く。
    名前・コースはこのページに書かない。後ろの枠から受け取り、このスマホの中だけに置く */
-var KN='bucho_naka',ND=null,SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,koeT=0,machi=0;
+var KN=typeof KOE_N==='string'?KOE_N:'bucho_naka',ND=null,SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,koeT=0,machi=0;
 try{ND=JSON.parse(g(KN)||'null')}catch(e){}
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})},WD='日月火水木金土';
 function hi0(n){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d}
@@ -131,9 +131,9 @@ function hito(d){var EI=ND.staff.map(function(s){return s.eigyo}),r=((ND.kin||{}
 function deta(d){return !!(ND&&ND.kin&&ND.kin.covered&&ND.kin.covered[ymd(d)])}
 function gyo(a,b,c){return'<div class="l"><span>'+esc(a)+(c?'<small>'+esc(c)+'</small>':'')+'</span><b>'+esc(b)+'</b></div>'}
 /* 画面の名前。言葉→押すボタンの字（決まった並びで、先に合った物） */
-var GA=[[/残業/,/本社|姫路|日鉄|三田|滝野/,'残業'],[/クレーム|苦情/,0,/^クレームの画面/],[/赤字|黒字|損益/,0,/赤字と黒字/],[/整備|オイル|タイヤ|車検/,0,/車の整備/],[/走った跡|足跡/,0,/走った跡$/],[/申請書/,0,/新規申請書/],[/事務所/,0,/^事務所の動き/],[/注文/,0,/配送注文/],[/月交代/,0,/月交代/],[/追加/,0,/追加を受ける/],[/手洗い/,0,/手洗い/],[/控え/,0,/控えの配送表/],[/お知らせ/,0,/お知らせを送る/],[/残のやり|残のやりとり/,0,/残のやりとり/],[/販売残|かんたん入力|販売数/,0,/販売残/],[/管理/,/手帳/,/^営業手帳管理/],[/営業手帳/,0,/^営業手帳$/],[/数字の/,0,/^配送部の数字/],[/取り組み|一覧ボード/,0,/^取り組み/],[/やりたい/,0,/^こんなこと/],[/作りたい|やり取り/,0,/作りたい物/],[/kaline|トーク/i,0,/kaline/]];
-var MB=['事務所の動き（今日）','配送部の数字の1枚','取り組みの一覧ボード','こんなことやりたい','クレームの画面','営業手帳（管理）'];
-function gamen(q){var L=BO.concat(MB),m;for(var h=0;h<L.length;h++)if((m=/([\u3400-\u9fff]+)さんの(申告|シフト)/.exec(L[h]))&&q.indexOf(m[1])>=0&&q.indexOf(m[2])>=0)return L[h];for(var i=0;i<GA.length;i++){var a=GA[i];if(!a[0].test(q)||a[1]&&!a[1].test(q))continue;if(a[2]==='残業')return'残業:'+a[1].exec(q)[0];
+var GA=[[/シフト.*(組|直|入れ)/,0,/自分の営業所のシフト|さんのシフト$/],[/(自分|俺|私|うち)の?申告|^申告/,0,/^[\u3400-\u9fff]+の申告$/],[/残業/,/本社|姫路|日鉄|三田|滝野/,'残業'],[/クレーム|苦情/,0,/^クレームの画面/],[/赤字|黒字|損益/,0,/赤字と黒字/],[/整備|オイル|タイヤ|車検/,0,/車の整備/],[/走った跡|足跡/,0,/走った跡$/],[/申請書/,0,/新規申請書/],[/事務所/,0,/^事務所の動き/],[/注文/,0,/配送注文/],[/月交代/,0,/月交代/],[/追加/,0,/追加を受ける/],[/手洗い/,0,/手洗い/],[/控え/,0,/控えの配送表/],[/お知らせ/,0,/お知らせを送る/],[/残のやり|残のやりとり/,0,/残のやりとり/],[/販売残|かんたん入力|販売数/,0,/販売残/],[/管理/,/手帳/,/^営業手帳管理/],[/営業手帳/,0,/^営業手帳$/],[/数字の/,0,/^配送部の数字/],[/取り組み|一覧ボード/,0,/^取り組み/],[/やりたい/,0,/^こんなこと/],[/作りたい|やり取り/,0,/作りたい物/],[/kaline|トーク/i,0,/kaline/]];
+var MB=typeof KOE_MB==='object'?KOE_MB:['事務所の動き（今日）','配送部の数字の1枚','取り組みの一覧ボード','こんなことやりたい','クレームの画面','営業手帳（管理）'];
+function gamen(q){var L=BO.concat(MB),m;for(var h=0;h<L.length;h++)if((m=/([\u3400-\u9fff]+)さんの(申告|シフト)|([\u3400-\u9fff]+)の(申告)/.exec(L[h]))&&(m[1]=m[1]||m[3],m[2]=m[2]||m[4],1)&&q.indexOf(m[1])>=0&&q.indexOf(m[2])>=0)return L[h];for(var i=0;i<GA.length;i++){var a=GA[i];if(!a[0].test(q)||a[1]&&!a[1].test(q))continue;if(a[2]==='残業')return'残業:'+a[1].exec(q)[0];
   for(var j=0;j<L.length;j++)if(a[2].test(tsumeru(L[j])))return L[j]}return''}
 /* 答え。{h:出す字} か {g:開くボタン}。分からない時は null */
 function kotae(q0){var q=naosu1(q0),z=tsumeru(q),d=itsu(q),k=gamen(q);if(k)return{g:k};
@@ -157,13 +157,16 @@ function ihen(){var o=[],n=0,K=(ND&&ND.kaishu)||{};if(!ND)return'<button type="b
  [0,1].forEach(function(i){var d=hi0(i),w=i?'明日':'今日';if(!deta(d)){o.push([w+'のシフト表が無い',md(d)+'の分が、まだ出ていません',w+'のシフト']);return}var A=hito(d),y=A.filter(function(v){return v.k==='yasumi'}),r=A.filter(function(v){return v.k==='rote'});
   if(y.length&&!r.length)o.push([w+'は休み'+y.length+'人、ローテ0人','代わりのローテがいません',w+'の休みは'])});
  return o.length?o.map(function(x){return'<button type="button" class="i" data-k="'+esc(x[2])+'"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</button>'}).join(''):'<button type="button" class="i ok"><b>ありません</b></button>'}
-function egaku(){$('koeD').textContent=md(hi0(0));$('koeI').innerHTML=ihen();var e=ND&&ND.staff[ND.staff.length-1];$('koeR').innerHTML=['明日の'+(e?e.eigyo:'三田')+'、だれ走ってる？','明日の休みは？'].concat(BO.map(function(t){return(/[\u3400-\u9fff]+さんの申告/.exec(t)||[])[0]}).filter(Boolean).slice(-1)).map(function(t){return'<button type="button" class="r" data-k="'+esc(t)+'">「'+esc(t)+'」</button>'}).join('')}
+function egaku(){$('koeD').textContent=md(hi0(0));$('koeI').innerHTML=ihen();var e=ND&&ND.staff[ND.staff.length-1];$('koeR').innerHTML=['明日の'+(e?e.eigyo:'三田')+'、だれ走ってる？','明日の休みは？'].concat(BO.map(function(t){return(/[\u3400-\u9fff]+(さん)?の申告/.exec(t)||[])[0]}).filter(Boolean).sort(function(a,b){return/さん/.test(a)-/さん/.test(b)}).slice(BO.some(function(t){return/[\u3400-\u9fff]の申告/.test(t)})?0:-1).slice(0,1)).map(function(t){return'<button type="button" class="r" data-k="'+esc(t)+'">「'+esc(t)+'」</button>'}).join('')}
 /* 出す・開く */
 function dasu(h){$('koeP').hidden=false;$('koeA').innerHTML=h;$('koeA').scrollTop=0}
-function akeru(n){if(/赤字と黒字/.test(n)){koeToji();return hiraku()}if(/kaline/.test(n)&&karinAru()){dasu('<h3>kalineを<wbr>開いています</h3>');location.href=KURL;return}dasu('<h3><wbr>'+esc(n.replace(/^[^\u3040-\u9fffa-z0-9]+/i,'').replace('残業:','残業　'))+'を<wbr>開いています</h3>');if(mado)mado.postMessage({osu:n},madoO);else osu=n;
- clearTimeout(machi);machi=setTimeout(function(){if(!$('koeP').hidden)dasu('<h3>開けませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')},16000)}
+function akeru(n){if(/赤字と黒字/.test(n)&&typeof hiraku==='function'){koeToji();return hiraku()}if(/kaline/.test(n)&&karinAru()){dasu('<h3>kalineを<wbr>開いています</h3>');location.href=KURL;return}dasu('<h3><wbr>'+esc(n.replace(/^[^\u3040-\u9fffa-z0-9]+/i,'').replace('残業:','残業　').replace(/（見るだけ）/,''))+'を<wbr>開いています</h3>');if(mado)mado.postMessage({osu:n},madoO);else osu=n;
+ clearTimeout(machi);machi=setTimeout(function(){if(!$('koeP').hidden){nokosu($('koeQ').value,'開けなかった：'+n);dasu('<h3>開けませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')}},16000)}
+/* できなかった言葉を残す。後ろの枠を通して、勝江さんだけの表に入る（この紙には残さない） */
+function nokosu(t,d){var a=[];try{a=JSON.parse(g('koe_dame')||'[]')}catch(e){}a.push([String(t).slice(0,300),String(d).slice(0,80)]);s('koe_dame',JSON.stringify(a.slice(-20)));nagasu()}
+function nagasu(){if(!mado)return;var a=[];try{a=JSON.parse(g('koe_dame')||'[]')}catch(e){}if(!a.length)return;x('koe_dame');a.forEach(function(v){mado.postMessage({dame:v[0],doko:v[1]},madoO)})}
 var matsuL=null;
-function kotaeru(L){clearTimeout(koeT);if(karinKiku(L))return;matsuL=null;if(!mado&&!BO.length){matsuL=L;$('koeQ').value=naosu1(L[0]);$('koeQ').blur();dasu('<h3>読んでいます…</h3>');clearTimeout(machi);machi=setTimeout(function(){matsuL=null;dasu('<h3>つながりませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')},16000);return}clearTimeout(machi);var r=null,t=L[0];for(var i=0;i<L.length&&!r;i++){r=kotae(L[i]);if(r)t=L[i]}$('koeQ').value=naosu1(t);$('koeQ').blur();if(!r)return dasu('<h3>まだ答えられません</h3><p>今できるのは、シフト・休み・回収待ち、画面を開く、kalineで送る・探す、です。</p>');r.g?akeru(r.g):dasu(r.h)}
+function kotaeru(L){clearTimeout(koeT);if(karinKiku(L))return;matsuL=null;if(!mado&&!BO.length){matsuL=L;$('koeQ').value=naosu1(L[0]);$('koeQ').blur();dasu('<h3>読んでいます…</h3>');clearTimeout(machi);machi=setTimeout(function(){matsuL=null;dasu('<h3>つながりませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')},16000);return}clearTimeout(machi);var r=null,t=L[0];for(var i=0;i<L.length&&!r;i++){r=kotae(L[i]);if(r)t=L[i]}$('koeQ').value=naosu1(t);$('koeQ').blur();if(!r){nokosu(t,'答えられなかった');return dasu('<h3>まだできません</h3><p>この言葉を残しました。できるかを調べます。</p><p>今できるのは、シフト・休み・回収待ち、画面を開く、kalineで送る・探す、です。</p>')};r.g?akeru(r.g):dasu(r.h)}
 function tomeru(){if(rec){var r=rec;rec=null;try{r.abort()}catch(e){}}}
 function hanasu(){tomeru();$('koeQ').value='';if(!SR)return uchi('声が使えません');dasu('<h3><i></i>どうぞ、話してください</h3>');
  var r=rec=new SR(),L=null,bad='';r.lang='ja-JP';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
@@ -182,7 +185,7 @@ $('koe').onclick=function(e){var b=e.target.closest('[data-k]');if(b)kotaeru([b.
 $('koeQ').addEventListener('input',function(){tomeru();clearTimeout(koeT);var t=this.value.trim();if(t.length>1)koeT=setTimeout(function(){kotaeru([t])},1000)});
 $('koeQ').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&this.value.trim())kotaeru([this.value.trim()])});
 document.addEventListener('visibilitychange',function(){if(document.hidden)koeToji()});addEventListener('pageshow',function(e){if(e.persisted)koeToji()});
-function nakaUke(d){if(!d||!Array.isArray(d.staff))return;ND={staff:d.staff,kin:d.kin,kaishu:d.kaishu,kiki:d.kiki};s(KN,JSON.stringify(ND));egaku();if(matsuL)kotaeru(matsuL)}
+function nakaUke(d){nagasu();if(!d||!Array.isArray(d.staff))return;ND={staff:d.staff,kin:d.kin,kaishu:d.kaishu,kiki:d.kiki};s(KN,JSON.stringify(ND));egaku();if(matsuL)kotaeru(matsuL)}
 /* 6 かりん（2026-12-27 立案者：勝江さん「誰々に何々送って」「だれが何を言っていたか」）
    かりんの画面を見えない所で開き、かりん自身の「送る」「探す」を呼ぶ。印や文は、このページには残さない。送る前に、必ず1回「送る」を押す */
 var KURL='/haiso-chumon/shirase/talk/',kf=null,kban=0,OKURI=/(送って|送っといて|送信して|おくって|伝えて|伝えといて|連絡して|言っといて|知らせて|送りたい)(ください|おいて|くれ|ほしい|ね|よ|ん?だ?けど)*$/,ITTA=/言って(い)?(た|る)|言った|言うて(た|る)|話して(い)?(た|る)|話した|書いて(い)?(た|る)|何て|なんて|探して/;
