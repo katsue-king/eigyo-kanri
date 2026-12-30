@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 #koe .r{display:block;width:100%;min-height:54px;margin:0 0 8px;border:0;border-radius:14px;background:#eaf1f8;padding:8px 14px;text-align:left;font-size:19px}#koeZ{width:100%;min-height:64px;margin:12px 0 30px;border:3px solid #1f3b57;border-radius:16px;background:#fff;font-size:22px}
 #koeP{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;background:#fff;color:#14212e;word-break:auto-phrase;line-break:strict;overflow-wrap:normal}#koeP>div{width:100%;max-width:640px;margin:0 auto;padding:12px 16px}#koeP .t{background:#1f3b57;max-width:none}#koeQ{display:block;width:100%;max-width:608px;margin:0 auto;min-height:56px;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-size:21px;background:#fff;color:#14212e}
 #koeA{flex:1;overflow:auto}#koeA h3{font-size:27px;line-height:1.35;margin:4px 0 12px}#koeA h4{font-size:19px;margin:16px 0 0;color:#465a6e}#koeA p{margin:0 0 12px;font-size:18px}#koeA .l{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #eaf1f8;padding:9px 0;font-size:21px}#koeA .l b{font-size:23px;text-align:right}#koeA small{display:block;font-size:16px;color:#465a6e}
-#koeB2{display:block;width:100%;margin:4px 0 12px;padding:12px 14px;border:3px solid #0a5fb4;border-radius:14px;font:inherit;font-size:22px;line-height:1.5;background:#fff;color:#14212e;resize:none}#koeS{width:100%;min-height:84px;border:0;border-radius:20px;background:#1d6337;color:#fff;font-size:30px}#koeS:disabled{background:#5c6f82}#koeH,#koeA .kh{display:block;width:100%;min-height:60px;margin:10px 0;border:0;border-radius:14px;background:#eaf1f8;font-size:21px;text-align:left;padding:8px 14px}#koeH{text-align:center;font-size:19px}#koeE:not(:empty){margin-top:12px;color:#b3261e;font-size:20px}
+.hn{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}#koeA .hn .kh{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:6px 2px;text-align:center;white-space:nowrap}#koeB2{display:block;width:100%;margin:4px 0 12px;padding:12px 14px;border:3px solid #0a5fb4;border-radius:14px;font:inherit;font-size:22px;line-height:1.5;background:#fff;color:#14212e;resize:none}#koeS{width:100%;min-height:84px;border:0;border-radius:20px;background:#1d6337;color:#fff;font-size:30px}#koeS:disabled{background:#5c6f82}#koeH,#koeA .kh{display:block;width:100%;min-height:60px;margin:10px 0;border:0;border-radius:14px;background:#eaf1f8;font-size:21px;text-align:left;padding:8px 14px}#koeH{text-align:center;font-size:19px}#koeE:not(:empty){margin-top:12px;color:#b3261e;font-size:20px}
 #koeA .kr{display:block;width:100%;text-align:left;border:0;border-bottom:2px solid #eaf1f8;background:none;padding:12px 0;overflow-wrap:anywhere}#koeA .kr b{font-size:23px;color:#0a5fb4}#koeA .kr span,#koeA .kb{display:block;font-size:20px;white-space:pre-wrap;margin-top:4px}
 #koeP .b{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}#koeP .b button{min-height:66px;border:0;border-radius:18px;font-size:22px;background:#eaf1f8}#koeP .b #koeN{background:#0a5fb4;color:#fff}
 #koeA i{display:inline-block;width:22px;height:22px;border-radius:50%;background:#d93025;margin-right:12px;animation:koe 1s infinite alternate}@keyframes koe{to{opacity:.3}}@media(prefers-reduced-motion:reduce){#koeA i{animation:none}}
@@ -130,31 +130,113 @@ function sei(n){return String(n).split(/[\s　]/)[0]}
 function tsumeru(t){return String(t).replace(/[^\u3040-\u30ff\u3400-\u9fffa-zA-Z0-9０-９]/g,'')}
 /* 聞きまちがい。人の名前の分は、このページに書かず、後ろの枠からもらう（公開のページに名前を出さない） */
 function naosu1(q){q=q.replace(/深刻/g,'申告').replace(/レイビー|DB|ＤＢ/g,'デービー').replace(/仮の(?=中)|借りの(?=中)|かりの(?=中)/g,'kalineの').replace(/カライン|かりん|カリン|(ランチ)?花梨|華林|火鈴|佳林|かーりん|カーリン/g,function(a){return/^ランチ/.test(a)?a:'kaline'});((ND&&ND.kiki)||[]).forEach(function(a){q=q.split(a[0]).join(a[1])});return q}
-function itsu(q){var m;if(/明後日|あさって/.test(q))return hi0(2);if(/明日|あした|あす/.test(q))return hi0(1);if(/昨日|きのう/.test(q))return hi0(-1);
- if(m=/(\d{1,2})日/.exec(q)){for(var i=-7;i<28;i++)if(hi0(i).getDate()===+m[1])return hi0(i)}
- if(m=/([日月火水木金土])曜/.exec(q)){for(var j=/来週/.test(q)?7-(hi0(0).getDay()+6)%7:0;j<21;j++)if(WD.charAt(hi0(j).getDay())===m[1])return hi0(j)}
- return hi0(0)}
+/* 日の読み方（2026-12-30 勝江さん「年明けのシフト見せてって言ったら、12月のシフトしか出してこない」）。
+   日の言葉があるのに読めない時は null。黙って今日を出さない */
+function nenG(){var d=hi0(0),y=d.getFullYear()+(d.getMonth()>5?1:0);return new Date(y,0,1)}
+function itsu(q){var m,d,i,t=hi0(0),G=function(w,s){for(var j=s;j<s+7;j++)if(WD.charAt(hi0(j).getDay())===w)return hi0(j)},getsu=(t.getDay()+6)%7;q=q.normalize('NFKC');
+ if(m=/(\d{1,2})[月\/](\d{1,2})日?/.exec(q)){d=new Date(t.getFullYear(),m[1]-1,+m[2]);if(d-t<-60*864e5)d=new Date(t.getFullYear()+1,m[1]-1,+m[2]);if(d-t>300*864e5)d=new Date(t.getFullYear()-1,m[1]-1,+m[2]);return d.getDate()===+m[2]?d:null}
+ if(/大晦日|大みそか|おおみそか/.test(q))return new Date(nenG()-864e5);if(/元日|元旦|正月|三が日|三ヶ日|三箇日/.test(q))return nenG();
+ if(/仕事始め|年始め|初出/.test(q))return hajime1(new Date(nenG().getFullYear(),0,4));
+ if(/年明け|年あけ|明けて|新年|年始|来年|年が明け/.test(q)&&!/([日月火水木金土])曜/.test(q))return hajime1(nenG());
+ if(/明後日|あさって/.test(q))return hi0(2);if(/明日|あした|あす(?!か)/.test(q))return hi0(1);if(/一昨日|おととい/.test(q))return hi0(-2);if(/昨日|きのう/.test(q))return hi0(-1);if(/今日|本日|きょう|今朝/.test(q))return t;
+ if(m=/(\d{1,2})日(?!間|曜)/.exec(q)){for(i=-7;i<40;i++)if(hi0(i).getDate()===+m[1])return hi0(i);return null}
+ if(m=/([日月火水木金土])曜/.exec(q))return/年明け|年始|来年|新年/.test(q)?function(){for(var x=nenG();;x=new Date(+x+864e5))if(WD.charAt(x.getDay())===m[1])return x}():G(m[1],/再来週|さ来週/.test(q)?14-getsu:/来週/.test(q)?7-getsu:0);
+ if(/再来週|さ来週/.test(q))return hi0(14-getsu);if(/来週|週明け/.test(q))return hi0(7-getsu);if(/来月/.test(q))return hajime1(new Date(t.getFullYear(),t.getMonth()+1,1));if(m=/(\d{1,2})月/.exec(q)){d=new Date(t.getFullYear(),m[1]-1,1);if(d-t<-60*864e5)d=new Date(t.getFullYear()+1,m[1]-1,1);return+d<+t?t:hajime1(d)}
+ if(/先週|先月|去年|昨年|年末|連休|お盆|週末|この先|先の|今度|次の|つぎの|前の|いつか/.test(q))return null;return t}
+/* その日から先で、シフト表がある最初の日。無ければ、その日のまま（「まだ出ていません」と出る） */
+function hajime1(d){var c=Object.keys((((ND||{}).kin||{}).covered)||{}).sort(),a=ymd(d),x=c.filter(function(v){return v>=a&&v<ymd(new Date(+d+10*864e5))})[0];return x?new Date(+x.slice(0,4),x.slice(5,7)-1,+x.slice(8)):d}
+/* シフト表がある日を並べて、1回で選べるように */
+function hiNarabi(d){var c=Object.keys((((ND||{}).kin||{}).covered)||{}).sort(),a=ymd(hi0(0));return c.filter(function(v){return v>=a}).slice(0,12)}
 function hito(d){var EI=ND.staff.map(function(s){return s.eigyo}),r=((ND.kin||{}).days||{})[ymd(d)]||{},o=[];ND.staff.forEach(function(s){s.names.forEach(function(n){(r[n]||[]).forEach(function(x){o.push({e:x.k==='c'&&EI.indexOf(x.o)>=0?x.o:s.eigyo,n:n,k:x.k,c:x.c||'',t:x.t||'',h:x.h||'',m:x.n||''})})})});return o}
 function deta(d){return !!(ND&&ND.kin&&ND.kin.covered&&ND.kin.covered[ymd(d)])}
 function gyo(a,b,c){return'<div class="l"><span>'+esc(a)+(c?'<small>'+esc(c)+'</small>':'')+'</span><b>'+esc(b)+'</b></div>'}
 /* 画面の名前。言葉→押すボタンの字（決まった並びで、先に合った物） */
-var GA=[[/シフト.*(組|直|入れ)/,0,/自分の営業所のシフト|さんのシフト$/],[/(自分|俺|私|うち)の?申告|^申告/,0,/^[\u3400-\u9fff]+の申告$/],[/残業/,/本社|姫路|日鉄|三田|滝野/,'残業'],[/クレーム|苦情/,0,/^クレームの画面/],[/赤字|黒字|損益/,0,/赤字と黒字/],[/整備|オイル|タイヤ|車検/,0,/車の整備/],[/走った跡|足跡/,0,/走った跡$/],[/申請書/,0,/新規申請書/],[/事務所/,0,/^事務所の動き/],[/注文/,0,/配送注文/],[/月交代/,0,/月交代/],[/追加/,0,/追加を受ける/],[/手洗い/,0,/手洗い/],[/控え/,0,/控えの配送表/],[/お知らせ/,0,/お知らせを送る/],[/残のやり|残のやりとり/,0,/残のやりとり/],[/販売残|かんたん入力|販売数/,0,/販売残/],[/管理/,/手帳/,/^営業手帳管理/],[/営業手帳/,0,/^営業手帳$/],[/数字の/,0,/^配送部の数字/],[/取り組み|一覧ボード/,0,/^取り組み/],[/やりたい/,0,/^こんなこと/],[/作りたい|やり取り/,0,/作りたい物/],[/kaline|トーク/i,0,/kaline/]];
+var GA=[[/シフト.*(組|直|入れ|修正|変え|かえ|替え|変更し|変更が|変更を|変更$|編集|いじ|訂正|書き換|差し替|触)/,0,/自分の営業所のシフト|さんのシフト$/],[/(自分|俺|私|うち)の?申告|^申告/,0,/^[\u3400-\u9fff]+の申告$/],[/残業/,/本社|姫路|日鉄|三田|滝野/,'残業'],[/クレーム|苦情/,0,/^クレームの画面/],[/赤字|黒字|損益/,0,/赤字と黒字/],[/整備|オイル|タイヤ|車検/,0,/車の整備/],[/走った跡|足跡/,0,/走った跡$/],[/申請書/,0,/新規申請書/],[/事務所/,0,/^事務所の動き/],[/注文/,0,/配送注文/],[/月交代/,0,/月交代/],[/追加/,0,/追加を受ける/],[/手洗い/,0,/手洗い/],[/控え/,0,/控えの配送表/],[/お知らせ/,0,/お知らせを送る/],[/残のやり|残のやりとり/,0,/残のやりとり/],[/販売残|かんたん入力|販売数/,0,/販売残/],[/管理/,/手帳/,/^営業手帳管理/],[/営業手帳/,0,/^営業手帳$/],[/数字の/,0,/^配送部の数字/],[/取り組み|一覧ボード/,0,/^取り組み/],[/やりたい/,0,/^こんなこと/],[/作りたい|やり取り/,0,/作りたい物/],[/kaline|トーク/i,0,/kaline/]];
 var MB=typeof KOE_MB==='object'?KOE_MB:['事務所の動き（今日）','配送部の数字の1枚','取り組みの一覧ボード','こんなことやりたい','クレームの画面','営業手帳（管理）'];
 function gamen(q){var L=BO.concat(MB),m;for(var h=0;h<L.length;h++)if((m=/([\u3400-\u9fff]+)さんの(申告|シフト)|([\u3400-\u9fff]+)の(申告)/.exec(L[h]))&&(m[1]=m[1]||m[3],m[2]=m[2]||m[4],1)&&q.indexOf(m[1])>=0&&q.indexOf(m[2])>=0)return L[h];for(var i=0;i<GA.length;i++){var a=GA[i];if(!a[0].test(q)||a[1]&&!a[1].test(q))continue;if(a[2]==='残業')return'残業:'+a[1].exec(q)[0];
   for(var j=0;j<L.length;j++)if(a[2].test(tsumeru(L[j])))return L[j]}return''}
+/* 言いかえ（2026-12-30 立案者：勝江さん「それは今まで作ったボタン全てに対してそうだよ」）
+   似た言い方なら、ボタンの言葉を足してから探す。言い方が増えたら、右の列に足すだけ */
+var II=[['残業',/居残り|時間外|時間オーバー|(遅く|おそく)まで(働|残|仕事)|残って(働|仕事)|定時(を)?(過ぎ|すぎ)/],['クレーム',/文句|異物|お叱り|怒って|怒られ|不良品|傷んで|いたんで/],['赤字黒字',/儲|もうか|もうけ|利益|採算|損して|損した/],['整備',/パンク|ブレーキ|(車|くるま|トラック)(の|が|を)?(修理|調子|点検|故障|壊|こわれ)|エンジン/],
+['走った跡',/(通った|走った|回った|まわった)(道|ルート|所|ところ)|どこ(を|)?(走った|通った|回った|まわった)|軌跡|足取り/],['新規申請書',/(新規|新しい)(の)?(お客|客|得意先|取引|紙|カード|用紙)|申込書|申し込み(書|の紙|用紙)/],['配送注文',/オーダー|頼まれた(数|弁当|物|もの)|(得意先|お客さん)(ごと)?の(弁当の)?数/],
+['追加を受ける',/足りない(分|弁当|って|から|ので|と)|(弁当|数)(が|を)?(足り|増やし)|あと\d+(個|食)/],['残のやりとり',/(弁当|数)?(が|を)?(余っ|余り|あまっ|あまり)(た|て|が|の|そう)?|融通|(弁当|分)を?(分けて|回して|まわして)/],['販売残',/売れ(た|残)|何(個|食)売|売り上げた数|ロスを?(入れ|打)/],
+['自分の申告',/積む数|積み込(み|む)数|持って(い|行)く数|積んで(い|行)く数/],['月交代',/交代(の)?(月|カレンダー|する店|の店)|今月(は)?どこの(弁当|番)|隔月/],['手洗い',/手(を|は)?(洗|あら)|手指|消毒/],['控え',/配送表|(デリ|システム)が?(止ま|落ち|動かな|使えな)/],['お知らせ',/(みんな|全員|全体|配送員さん)に(知らせ|連絡|周知|伝え)|一斉(に|送信|連絡)|周知/],
+['作りたい',/(要望|提案|アイデア|思いつき)|こんなの(欲し|ほし)|作って(欲し|ほし)/],['kaline',/ライン|メッセージ|チャット|LINE/i],['営業手帳',/営業(さん)?の(動き|訪問|回った|記録|予定)/],['取り組み',/プロジェクト|進み具合|進捗/],['数字の',/(成績|実績)|数字(を|が)?(見|出|どう)/],['回収',/現物|引き取り|取りに(行|い)/]];
+function iikae(q){if(/シフト|休み|だれ|誰|ローテ/.test(q))return q;var a=II.filter(function(x){return x[1].test(q)&&q.indexOf(x[0])<0}).map(function(x){return x[0]});return a.length===1?q+'　'+a[0]:q}
+/* 覚えた言い方（このスマホの中だけ）。候補から選んだ言葉は、次から聞かずに開く */
+function oboe(){try{var a=JSON.parse(g('koe_oboe')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function oboeru(q,n){var a=oboe().filter(function(v){return v[0]!==tsumeru(q)});a.push([tsumeru(q),n]);s('koe_oboe',JSON.stringify(a.slice(-60)))}
+function futa(t){t=tsumeru(t).toLowerCase();var o={};for(var i=0;i<t.length-1;i++){var x=t.substr(i,2);if(!/^[\u3040-\u309f]{2}$/.test(x))o[x]=1}return o}
+/* 自信が無い時の候補（3つまで）。ボタンの字そのものとも比べるので、新しいボタンが増えても、ここを直さずに出る */
+function kouho(q){if(/天気|雪|道路|渋滞/.test(q))return[];var A=futa(q),W=II.filter(function(x){return x[1].test(q)}).map(function(x){return x[0]});return BO.concat(MB).map(function(n){var B=futa(n),p=0;Object.keys(B).forEach(function(x){if(A[x])p++});W.forEach(function(w){if(tsumeru(n).indexOf(w)>=0||Object.keys(futa(w)).every(function(x){return B[x]}))p+=3});return[n,p]}).filter(function(x){return x[1]>0}).sort(function(a,b){return b[1]-a[1]}).slice(0,3).map(function(x){return x[0]})}
+/* 直したい、とだけ言われた時（2026-12-30 勝江さん「修正がしたいんだよ」→「まだできません」になった）。
+   3分以内に話していた事があれば、その続きと見る。無ければ、直せる物を並べて1回だけ聞く */
+var NAO=/修正|訂正|直し|直す|なおし|なおす|変えたい|変更|編集|入力|入れたい|いじりたい|間違(え|い|っ)/,HANA=/シフト|申告|残業|クレーム|整備|販売残|月交代|お知らせ|控え/,mae=null;
+function hanashi(q){var m=HANA.exec(iikae(q));if(m)mae=[m[0],Date.now()]}
+function naoshi(q){if(!NAO.test(q)||HANA.test(iikae(q)))return null;if(mae&&Date.now()-mae[1]<18e4)return{q:mae[0]+'の'+q};
+ var L=BO.filter(function(n){return/自分の営業所のシフト|さんのシフト$|日曜シフト$|^[^\u3040-\u9fff]*[\u3400-\u9fff]+の申告$|販売残|残のやりとり/.test(n)});return L.length?{L:L.slice(0,5)}:null}
+function na0(n){return n.replace(/^[^\u3040-\u9fffa-z0-9]+/i,'')}
+function kouhoDasu(q,L,ue){dasu('<h3>'+(ue||'どれを開きますか')+'</h3>'+L.map(function(n,i){return'<button type="button" class="kh" data-i="'+i+'">'+esc(na0(n))+'</button>'}).join('')+'<button type="button" class="kh" data-i="-1">この中に無い</button>'+(ue?'':'<p>選ぶと、次からは聞かずに開きます。</p>'));[].forEach.call($('koeA').querySelectorAll('.kh'),function(b){b.onclick=function(){var n=L[+b.getAttribute('data-i')];if(n){if(!ue)oboeru(q,n);hanashi(n);akeru(n,q)}else{nokosu(q,'候補に無かった');dasu('<h3>この言葉を<wbr>残しました</h3><p>できるかを調べます。</p>')}}})}
+function nichiKoe(q0, ima, NA, CO, OBOE, KIKI) {
+  var q = String(q0).normalize('NFKC').replace(/[\s、。,.?？!！「」]/g, '').replace(/對/g, '対').replace(/﨑/g, '崎').replace(/日陽|日用(?!品)|にちよう|ニチヨウ|サンデー/g, '日曜').replace(/しふと|シフとう?/g, 'シフト').replace(/次元/g, '次の');
+  (KIKI || []).forEach(function (x) { q = q.split(x[0]).join(x[1]); });
+  var n0 = function (s) { return s.normalize('NFKC').replace(/對/g, '対').replace(/﨑/g, '崎').replace(/\s/g, ''); };
+  var hi = new Date(Date.UTC(ima.getFullYear(), ima.getMonth(), ima.getDate())), G = 864e5, w = hi.getUTCDay(), m, d = null, nichi = false, betsu = false;
+  var tas = function (n) { return new Date(+hi + n * G); }, tsugi = (7 - w) % 7, getsu = (w + 6) % 7;
+  var KAN = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5 };
+
+  if ((m = /(?:(\d{1,2})月|(\d{1,2})\/)(\d{1,2})日?/.exec(q))) { var M = +(m[1] || m[2]), y = hi.getUTCFullYear(); d = new Date(Date.UTC(y, M - 1, +m[3])); if (+d < +hi - 60 * G) d = new Date(Date.UTC(y + 1, M - 1, +m[3])); }
+  else if ((m = /(?:^|[^\d月])(\d{1,2})日(?!曜)/.exec(q))) { for (var i = 0; i < 40 && !d; i++) if (tas(i).getUTCDate() === +m[1]) d = tas(i); }
+  else if (/明後日|あさって/.test(q)) d = tas(2); else if (/明日|あした|あす(?!か)/.test(q)) d = tas(1); else if (/今日|本日|きょう/.test(q)) d = hi;
+  if (d) { nichi = d.getUTCDay() === 0; betsu = !nichi; }
+  else if (/日曜|土日|週末|にちよ/.test(q)) {
+    nichi = true; d = tas(tsugi);
+    var tsuki = /(\d{1,2})月/.exec(q), dai = /第?([1-5一二三四五])(?:回目|番目|週目|つ目)?の?日曜|第([1-5一二三四五])/.exec(q), owari = /(最後|終わり|最終|月末)/.test(q), rai = /来月/.test(q);
+    if (tsuki || dai && !tsuki && /第|目/.test(q) || owari || rai) {
+      var ty = hi.getUTCFullYear(), tm = tsuki ? +tsuki[1] - 1 : hi.getUTCMonth() + (rai ? 1 : 0); if (tsuki && tm < hi.getUTCMonth()) ty++;
+      var a = new Date(Date.UTC(ty, tm, 1)), S = []; for (; a.getUTCMonth() === (tm % 12); a = new Date(+a + G)) if (a.getUTCDay() === 0) S.push(a);
+      var g = dai && (dai[1] || dai[2]); d = owari ? S[S.length - 1] : g ? S[(KAN[g] || +g) - 1] || S[S.length - 1] : S.filter(function (x) { return +x >= +hi; })[0] || S[0];
+    } else if (/再来週|さ来週|さらいしゅう/.test(q)) d = tas(20 - getsu); else if (/来週/.test(q)) d = tas(13 - getsu); else if (/その次|次の次/.test(q)) d = tas(tsugi + 7); else if (/(先週|前|この前|こないだ)の?日曜/.test(q)) d = tas(tsugi - 7);
+  } else if (/[月火水木金土]曜|平日/.test(q)) betsu = true;
+
+
+  var t = q, c = '', N = []; CO.slice().sort(function (a, b) { return b.length - a.length; }).forEach(function (x) { var s = n0(x), r = /鉄/.test(s) ? /新?(日鉄|製鉄)/ : null, y = r ? (r.exec(t) || [''])[0] : s === '休み' || s === '受注' && /受注(し|した|数)/.test(t) ? '' : t.toUpperCase().indexOf(s.toUpperCase()) >= 0 ? s : ''; if (!y) return; if (!c) c = x; t = t.replace(new RegExp(y, 'i'), '＊'.repeat(y.length)); });
+  if (!c && /加古川/.test(t) && CO.indexOf('中央') >= 0 && CO.indexOf('加古川') < 0) { c = '中央'; t = t.replace('加古川', '＊＊＊'); }
+  NA.slice().sort(function (a, b) { return b.length - a.length; }).forEach(function (x) { var s = n0(x), i = t.indexOf(s); if (i >= 0) { N.push([i, x]); t = t.replace(s, '＊'.repeat(s.length)); } });
+  N.sort(function (a, b) { return a[0] - b[0]; });
+
+  var tsuyo = /シフト|出番|当番|出勤|勤務|担当|メンバー|顔ぶれ|割り振り|割振|割り当て|人員|配置|体制|ローテ/.test(q), dare = /だれ|誰|どなた|どの人|何人|人(は|が|い|足|数)/.test(q);
+  var ugoki = /入っ|入る|入れ|走|回(る|って|れ|す)|乗|行(く|き|って|け)|出(る|て|れ|ん)|来(る|て|れ)|休|空い|足り|決ま|埋ま|働|配達|配送/.test(q), kiku = /どう|どない|どんな|見せ|見た|教え|出して|開い|確認|チェック|知り|なって|予定|いる|おる|おらん|だっけ/.test(q);
+  var hoka = /申告|残業|クレーム|苦情|回収待|注文|整備|オイル|タイヤ|車検|販売|赤字|黒字|弁当|メニュー|献立|特別食|写真|天気|道路|雪|売上|請求|FAX|ファックス|送って|送信|伝えて|連絡して|言って|言った|kaline|かりん/i.test(q);
+  if (hoka && !tsuyo || betsu || /(送って|伝えて|連絡して|言っといて)$/.test(q)) return null;
+
+  var kae = null; if (c && N.length && /(に|と)(変|か|替|代|交|し|入れ|直)|を?入れて|に(お願い|して)|に$|変更|交代|じゃなくて|ではなく|でお願い|でいい|で頼/.test(q)) kae = N[N.length - 1][1];
+  else if (c && !N.length && /(空|から|なし|無し|誰もい|だれもい)(に|で|ら|い|し)?.*(して|いい|大丈夫|よい)/.test(q)) kae = '';
+  var ds = function (x) { return x.toISOString().slice(0, 10); }, out = function (k, x) { return { k: k, d: ds(x), n: N.length ? N[0][1] : '', c: c, kae: kae }; };
+  if (nichi) return out('hiraku', d);
+
+  var kata = nichiKata(q0); if ((OBOE || []).indexOf(kata) >= 0) return out('hiraku', tas(tsugi));
+  if (tsuyo || dare && (ugoki || c) || c && (ugoki || kiku || N.length) || N.length && ugoki || /休みの日|休日/.test(q) && (dare || ugoki)) return out('kouho', tas(tsugi));
+  return null;
+}
+function nichiKata(q) { return String(q).normalize('NFKC').replace(/[\s、。,.?？!！]/g, ''); }
+/* 日曜シフト：後ろの枠に、そのボタンがある人だけ */
+function nichiB(){return BO.filter(function(n){return/日曜シフト$/.test(n)})[0]||''}
+function nichiR(q){var b=nichiB();if(!b)return null;var cs={},NA=[];if(ND){ND.staff.forEach(function(x){NA=NA.concat(x.names.map(sei))});var D=(ND.kin||{}).days||{};Object.keys(D).forEach(function(y){Object.keys(D[y]).forEach(function(n){D[y][n].forEach(function(v){if(v.k==='c'&&v.c)cs[v.c]=1})})})}return nichiKoe(q,new Date(),NA,Object.keys(cs),[],(ND||{}).kiki)}
 /* 答え。{h:出す字} か {g:開くボタン}。分からない時は null */
-function kotae(q0){var q=naosu1(q0),z=tsumeru(q),d=itsu(q),k=gamen(q);if(k)return{g:k};
+function kotae(q0){var q=iikae(naosu1(q0)),z=tsumeru(q),d=itsu(q),m=oboe().filter(function(v){return v[0]===tsumeru(q0)&&BO.concat(MB).indexOf(v[1])>=0})[0],w=nichiR(naosu1(q0));if(m)return{g:m[1]};if(w&&w.k==='hiraku')return{g:nichiB()};var k=gamen(q);if(k)return{g:k};
  if(/申告/.test(q))return{h:'<h3>だれの申告ですか</h3><p>「〇〇さんの申告」のように<wbr>言ってください。</p>'};
  if(/残業/.test(q))return{h:'<h3>どこの残業ですか</h3><p>「姫路の残業」のように<wbr>言ってください。</p>'};
  if(/回収/.test(q)&&ND&&!/夢前|夢咲/.test(q)){var K=ND.kaishu||{},ks=[];Object.keys(K).forEach(function(a){K[a].forEach(function(x){ks.push(gyo(x.cust,a,x.gen))})});return{h:'<h3>'+(ks.length?'回収待ちは'+ks.length+'件です':'回収待ちはありません')+'</h3>'+ks.join('')}}
  if(/訳|理由|なぜ|なんで|どうして|増え|減っ|比べ/.test(q)||!ND)return null;
- var A=hito(d),zen=[],cs={},H=md(d),x,i;ND.staff.forEach(function(s){zen=zen.concat(s.names)});
+ var A=d?hito(d):[],zen=[],cs={},H=d?md(d):'',x,i;ND.staff.forEach(function(s){zen=zen.concat(s.names)});
  Object.keys((ND.kin||{}).days||{}).forEach(function(y){var r=ND.kin.days[y];Object.keys(r).forEach(function(n){r[n].forEach(function(v){if(v.k==='c'&&v.c)cs[v.c]=1})})});
  var na=zen.filter(function(n){return z.indexOf(tsumeru(n))>=0});if(!na.length)na=zen.filter(function(n){return z.indexOf(sei(n))>=0});
  var c=Object.keys(cs).sort(function(a,b){return b.length-a.length}).filter(function(v){v=tsumeru(v);return v==='社'?/社(の?コース|は?だれ|は?誰|$)/.test(z.replace(/本社|会社/g,'')):z.indexOf(v)>=0})[0];
  var ei=ND.staff.map(function(s){return s.eigyo}).filter(function(e){return z.indexOf(e)>=0})[0];
  if(!na.length&&!c&&!ei&&!/休み|ローテ|フリー|シフト|走|コース|だれ|誰/.test(q))return null;
- if(!deta(d))return{h:'<h3>'+H+'の<wbr>シフト表は、<br>まだ出ていません</h3>'};
+ if(!d)return{h:'<h3>いつの<wbr>シフトですか</h3>',hi:q};
+ if(!deta(d))return{hi:q,h:'<h3>'+H+'の<wbr>シフト表は、<br>まだ出ていません</h3>'};
  if(na.length&&!(c&&c.length>sei(na[0]).length))return{h:na.map(function(n){var L=A.filter(function(v){return v.n===n}),r=L.filter(function(v){return v.k==='c'});return'<h3>'+esc(sei(n))+'さんは、<wbr>'+H+'<br>'+(r.length?esc(r.map(function(v){return v.c}).join('と'))+'です':L.some(function(v){return v.k==='yasumi'})?'休みです':L.some(function(v){return v.k==='rote'})?'ローテです':L.length?esc(L.map(function(v){return v.c}).join('と')):'表に名前がありません')+'</h3>'+(na.length>1?'<p>'+esc(n)+'</p>':'')+r.map(function(v){return gyo(v.c,v.t?v.t+' 出発':'',v.e)}).join('')}).join('')};
  if(c){x=A.filter(function(v){return v.k==='c'&&v.c===c});return{h:'<h3>'+H+'<br>'+esc(c)+'は'+(x.length?esc(x.map(function(v){return sei(v.n)}).join('さんと'))+'さん':'<wbr>名前がありません')+'</h3>'+x.map(function(v){return gyo(v.n,v.t?v.t+' 出発':'',v.m)}).join('')}}
  if(/休み|ローテ|フリー/.test(q)){x=A.filter(function(v){return v.k==='yasumi'&&(!ei||v.e===ei)});i=A.filter(function(v){return v.k==='rote'&&(!ei||v.e===ei)});return{h:'<h3>'+H+(ei?'　'+esc(ei):'')+'<br>休みは'+x.length+'人、<wbr>ローテは'+i.length+'人</h3>'+x.map(function(v){return gyo(v.n,'休み',v.e)}).join('')+i.map(function(v){return gyo(v.n,'ローテ',v.e)}).join('')}}
@@ -167,13 +249,13 @@ function ihen(){var o=[],n=0,K=(ND&&ND.kaishu)||{};if(!ND)return'<button type="b
 function egaku(){$('koeD').textContent=md(hi0(0));$('koeI').innerHTML=ihen();var e=ND&&ND.staff[ND.staff.length-1];$('koeR').innerHTML=['明日の'+(e?e.eigyo:'三田')+'、だれ走ってる？','明日の休みは？'].concat(BO.map(function(t){return(/[\u3400-\u9fff]+(さん)?の申告/.exec(t)||[])[0]}).filter(Boolean).sort(function(a,b){return/さん/.test(a)-/さん/.test(b)}).slice(BO.some(function(t){return/[\u3400-\u9fff]の申告/.test(t)})?0:-1).slice(0,1)).map(function(t){return'<button type="button" class="r" data-k="'+esc(t)+'">「'+esc(t)+'」</button>'}).join('')}
 /* 出す・開く */
 function dasu(h){$('koeP').hidden=false;$('koeA').innerHTML=h;$('koeA').scrollTop=0}
-function akeru(n){if(/赤字と黒字/.test(n)&&typeof hiraku==='function'){koeToji();return hiraku()}if(/kaline/.test(n)&&karinAru()){dasu('<h3>kalineを<wbr>開いています</h3>');location.href=KURL;return}dasu('<h3><wbr>'+esc(n.replace(/^[^\u3040-\u9fffa-z0-9]+/i,'').replace('残業:','残業　').replace(/（見るだけ）/,''))+'を<wbr>開いています</h3>');if(mado)mado.postMessage({osu:n},madoO);else osu=n;
+function akeru(n,q){if(/赤字と黒字/.test(n)&&typeof hiraku==='function'){koeToji();return hiraku()}if(/kaline/.test(n)&&karinAru()){dasu('<h3>kalineを<wbr>開いています</h3>');location.href=KURL;return}dasu('<h3><wbr>'+esc(n.replace(/^[^\u3040-\u9fffa-z0-9]+/i,'').replace('残業:','残業　').replace(/（見るだけ）/,''))+'を<wbr>開いています</h3>');if(mado)mado.postMessage({osu:n,q:String(q||'').slice(0,200)},madoO);else osu=n;
  clearTimeout(machi);machi=setTimeout(function(){if(!$('koeP').hidden){nokosu($('koeQ').value,'開けなかった：'+n);dasu('<h3>開けませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')}},16000)}
 /* できなかった言葉を残す。後ろの枠を通して、勝江さんだけの表に入る（この紙には残さない） */
 function nokosu(t,d){var a=[];try{a=JSON.parse(g('koe_dame')||'[]')}catch(e){}a.push([String(t).slice(0,300),String(d).slice(0,80)]);s('koe_dame',JSON.stringify(a.slice(-20)));nagasu()}
 function nagasu(){if(!mado)return;var a=[];try{a=JSON.parse(g('koe_dame')||'[]')}catch(e){}if(!a.length)return;x('koe_dame');a.forEach(function(v){mado.postMessage({dame:v[0],doko:v[1]},madoO)})}
 var matsuL=null;
-function kotaeru(L){clearTimeout(koeT);if(shiKiku(L[0].replace(/[。？?！!\s　]+$/,'')))return;if(karinKiku(L))return;matsuL=null;if(!mado&&!BO.length){matsuL=L;$('koeQ').value=naosu1(L[0]);$('koeQ').blur();dasu('<h3>読んでいます…</h3>');clearTimeout(machi);machi=setTimeout(function(){matsuL=null;dasu('<h3>つながりませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')},16000);return}clearTimeout(machi);var r=null,t=L[0];for(var i=0;i<L.length&&!r;i++){r=kotae(L[i]);if(r)t=L[i]}$('koeQ').value=naosu1(t);$('koeQ').blur();if(!r){nokosu(t,'答えられなかった');return dasu('<h3>まだできません</h3><p>この言葉を残しました。できるかを調べます。</p><p>今できるのは、シフト・休み・回収待ち、画面を開く、kalineで送る・探す、です。</p>')};r.g?akeru(r.g):dasu(r.h)}
+function kotaeru(L){clearTimeout(koeT);if(shiKiku(L[0].replace(/[。？?！!\s　]+$/,'')))return;if(karinKiku(L))return;matsuL=null;if(!mado&&!BO.length){matsuL=L;$('koeQ').value=naosu1(L[0]);$('koeQ').blur();dasu('<h3>読んでいます…</h3>');clearTimeout(machi);machi=setTimeout(function(){matsuL=null;dasu('<h3>つながりませんでした</h3><p>電波のよい所で、もう一度話してください。</p>')},16000);return}clearTimeout(machi);var r=null,t=L[0],nz=naoshi(naosu1(L[0]));if(nz&&nz.q)L=[nz.q].concat(L);else if(nz){$('koeQ').value=naosu1(t);$('koeQ').blur();return kouhoDasu(t,nz.L,'何を直しますか')}for(var i=0;i<L.length&&!r;i++){r=kotae(L[i]);if(r)t=L[i]}$('koeQ').value=naosu1(t);$('koeQ').blur();if(!r){var ko=kouho(naosu1(t));if(ko.length)return kouhoDasu(t,ko);nokosu(t,'答えられなかった');return dasu('<h3>まだできません</h3><p>この言葉を残しました。できるかを調べます。</p><p>今できるのは、シフト・休み・回収待ち、画面を開く、kalineで送る・探す、です。</p>')};hanashi(naosu1(t));if(r.g)return akeru(r.g,t);dasu(r.h);if((r.hi||/シフト/.test(t))&&ND){var hs=hiNarabi(),bx=document.createElement('div');bx.className='hn';hs.forEach(function(v){var o=document.createElement('button'),x=new Date(+v.slice(0,4),v.slice(5,7)-1,+v.slice(8));o.type='button';o.className='kh';o.textContent=x.getMonth()+1+'/'+x.getDate()+'（'+WD.charAt(x.getDay())+'）';o.onclick=function(){kotaeru([(x.getMonth()+1)+'月'+x.getDate()+'日の'+(r.hi?String(r.hi).replace(/年明け|年始|来年|新年|年末|先週|先月|去年|昨年|連休|週末|この先|次の|今度|前の/g,''):'シフト')])};bx.appendChild(o)});if(hs.length)$('koeA').insertBefore(bx,r.hi?null:$('koeA').children[1]||null)}if(nichiB()&&/シフト|出番|出勤|当番|担当/.test(t)){var bn=document.createElement('button');bn.type='button';bn.className='kh';bn.textContent='日曜シフトを開く';bn.onclick=function(){akeru(nichiB(),t)};$('koeA').appendChild(bn)}}
 function tomeru(){if(rec){var r=rec;rec=null;try{r.abort()}catch(e){}}}
 function hanasu(){tomeru();$('koeQ').value='';if(!SR)return uchi('声が使えません');dasu('<h3><i></i>どうぞ、話してください</h3>');
  var r=rec=new SR(),L=null,bad='';r.lang='ja-JP';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
@@ -219,7 +301,7 @@ function kiru(t){return t.replace(/^[\s、。,]+|[\s、。,]+$/g,'')}
 /* かりんの話なら true。L＝聞き取りの候補 */
 function karinKiku(L){var q=naosu1(L[0]).replace(/[。？?！!\s　]+$/,''),ka=/kaline/.test(q);
  if(OKURI.test(q)&&(ka||/(に|へ|宛)/.test(q))&&!/申請書|お知らせ/.test(q)){$('koeQ').value=q;$('koeQ').blur();dasu('<h3>kalineに<wbr>つないでいます…</h3>');karin(function(k){okuriJunbi(k,q)});return true}
- if(ITTA.test(q)&&(ka||!/シフト|申告|クレーム/.test(q))){$('koeQ').value=q;$('koeQ').blur();dasu('<h3>探しています…</h3>');karin(function(k,b){sagashi(k,b,q)});return true}
+ if(ITTA.test(q)&&(ka||!/シフト|申告|クレーム/.test(iikae(q)))){$('koeQ').value=q;$('koeQ').blur();dasu('<h3>探しています…</h3>');karin(function(k,b){sagashi(k,b,q)});return true}
  return false}
 function okuriJunbi(k,q){var A=k.aite(),t=q.replace(OKURI,'').replace(/kaline(の中)?(で|に|から|を使って)?[、\s]*/g,''),H=[],i0=1e9;
  A.forEach(function(a){var y=yobu(a,t);if(!y)return;var m=new RegExp(y.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(さん|くん|ちゃん|部長|社長|工場長|エリア長|のグループ|グループ|のみんな|みんな)*(に|へ|宛てに|宛に|あてに)').exec(t);if(!m)return;if(m.index<i0){i0=m.index;H=[]}if(m.index===i0)H.push({a:a,m:m[0]})});
