@@ -83,10 +83,12 @@ function itsu(q){var m,d,i,t=hi0(0),G=function(w,s){for(var j=s;j<s+7;j++)if(WD.
  if(m=/([日月火水木金土])曜/.exec(q))return/年明け|年始|来年|新年/.test(q)?function(){for(var x=nenG();;x=new Date(+x+864e5))if(WD.charAt(x.getDay())===m[1])return x}():G(m[1],/再来週|さ来週/.test(q)?14-getsu:/来週/.test(q)?7-getsu:0);
  if(/再来週|さ来週/.test(q))return hi0(14-getsu);if(/来週|週明け/.test(q))return hi0(7-getsu);if(/来月/.test(q))return hajime1(new Date(t.getFullYear(),t.getMonth()+1,1));if(m=/(\d{1,2})月/.exec(q)){d=new Date(t.getFullYear(),m[1]-1,1);if(d-t<-60*864e5)d=new Date(t.getFullYear()+1,m[1]-1,1);return+d<+t?t:hajime1(d)}
  if(/先週|先月|去年|昨年|年末|連休|お盆|週末|この先|先の|今度|次の|つぎの|前の|いつか/.test(q))return null;return t}
-/* その日から先で、シフト表がある最初の日。無ければ、その日のまま（「まだ出ていません」と出る） */
-function hajime1(d){var c=Object.keys((((ND||{}).kin||{}).covered)||{}).sort(),a=ymd(d),x=c.filter(function(v){return v>=a&&v<ymd(new Date(+d+10*864e5))})[0];return x?new Date(+x.slice(0,4),x.slice(5,7)-1,+x.slice(8)):d}
+/* その日に、だれか（n があれば、その人）がコースを走るか。表だけあって中が空の日を答えにしない（2026-12-30） */
+function hashiru(v,i,z,n){var r=(((ND||{}).kin||{}).days||{})[v]||{};return(n?[n]:Object.keys(r)).some(function(k){return(r[k]||[]).some(function(x){return x.k==='c'})})}
+/* その日から先で、だれかが走る最初の日。無ければ、その日のまま（「まだ出ていません」と出る） */
+function hajime1(d){var c=Object.keys((((ND||{}).kin||{}).covered)||{}).sort(),a=ymd(d),c=c.filter(function(v){return v>=a&&v<ymd(new Date(+d+10*864e5))}),x=c.filter(hashiru)[0]||c[0];return x?new Date(+x.slice(0,4),x.slice(5,7)-1,+x.slice(8)):d}
 /* シフト表がある日を並べて、1回で選べるように */
-function hiNarabi(d){var c=Object.keys((((ND||{}).kin||{}).covered)||{}).sort(),a=ymd(hi0(0));return c.filter(function(v){return v>=a}).slice(0,12)}
+function hiNarabi(d){var c=Object.keys((((ND||{}).kin||{}).covered)||{}).sort(),a=ymd(hi0(0));return c.filter(function(v){return v>=a&&hashiru(v)}).slice(0,12)}
 function hito(d){var EI=ND.staff.map(function(s){return s.eigyo}),r=((ND.kin||{}).days||{})[ymd(d)]||{},o=[];ND.staff.forEach(function(s){s.names.forEach(function(n){(r[n]||[]).forEach(function(x){o.push({e:x.k==='c'&&EI.indexOf(x.o)>=0?x.o:s.eigyo,n:n,k:x.k,c:x.c||'',t:x.t||'',h:x.h||'',m:x.n||''})})})});return o}
 function deta(d){return !!(ND&&ND.kin&&ND.kin.covered&&ND.kin.covered[ymd(d)])}
 function gyo(a,b,c){return'<div class="l"><span>'+esc(a)+(c?'<small>'+esc(c)+'</small>':'')+'</span><b>'+esc(b)+'</b></div>'}
@@ -175,11 +177,13 @@ function kotae(q0){var q=iikae(naosu1(q0)),z=tsumeru(q),d=itsu(q),m=oboe().filte
  var c=Object.keys(cs).sort(function(a,b){return b.length-a.length}).filter(function(v){v=tsumeru(v);return v==='社'?/社(の?コース|は?だれ|は?誰|$)/.test(z.replace(/本社|会社/g,'')):z.indexOf(v)>=0})[0];
  var ei=ND.staff.map(function(s){return s.eigyo}).filter(function(e){return z.indexOf(e)>=0})[0];
  if(!na.length&&!c&&!ei&&!/休み|ローテ|フリー|シフト|走|コース|だれ|誰/.test(q))return null;
+ if(d&&na.length===1&&/年明け|年あけ|明けて|新年|年始|来年|年が明け/.test(q)&&!/([日月火水木金土])曜/.test(q)){x=Object.keys(ND.kin.covered||{}).sort().filter(function(v){return v>=ymd(d)&&hashiru(v,0,0,na[0])})[0];if(x){d=new Date(+x.slice(0,4),x.slice(5,7)-1,+x.slice(8));A=hito(d);H=md(d)}}
  if(!d)return{h:'<h3>いつの<wbr>シフトですか</h3>',hi:q};
  if(!deta(d))return{hi:q,h:'<h3>'+H+'の<wbr>シフト表は、<br>まだ出ていません</h3>'};
  if(na.length&&!(c&&c.length>sei(na[0]).length))return{h:na.map(function(n){var L=A.filter(function(v){return v.n===n}),r=L.filter(function(v){return v.k==='c'});return'<h3>'+esc(sei(n))+'さんは、<wbr>'+H+'<br>'+(r.length?esc(r.map(function(v){return v.c}).join('と'))+'です':L.some(function(v){return v.k==='yasumi'})?'休みです':L.some(function(v){return v.k==='rote'})?'ローテです':L.length?esc(L.map(function(v){return v.c}).join('と')):'表に名前がありません')+'</h3>'+(na.length>1?'<p>'+esc(n)+'</p>':'')+r.map(function(v){return gyo(v.c,v.t?v.t+' 出発':'',v.e)}).join('')}).join('')};
  if(c){x=A.filter(function(v){return v.k==='c'&&v.c===c});return{h:'<h3>'+H+'<br>'+esc(c)+'は'+(x.length?esc(x.map(function(v){return sei(v.n)}).join('さんと'))+'さん':'<wbr>名前がありません')+'</h3>'+x.map(function(v){return gyo(v.n,v.t?v.t+' 出発':'',v.m)}).join('')}}
  if(/休み|ローテ|フリー/.test(q)){x=A.filter(function(v){return v.k==='yasumi'&&(!ei||v.e===ei)});i=A.filter(function(v){return v.k==='rote'&&(!ei||v.e===ei)});return{h:'<h3>'+H+(ei?'　'+esc(ei):'')+'<br>休みは'+x.length+'人、<wbr>ローテは'+i.length+'人</h3>'+x.map(function(v){return gyo(v.n,'休み',v.e)}).join('')+i.map(function(v){return gyo(v.n,'ローテ',v.e)}).join('')}}
+ if(!A.some(function(v){return v.k==='c'}))return{hi:q,h:'<h3>'+H+'は、<wbr>表に<wbr>走る人が<wbr>いません</h3>'};
  return{h:'<h3>'+H+(ei?'　'+esc(ei):'のシフト')+'</h3>'+ND.staff.filter(function(s){return!ei||s.eigyo===ei}).map(function(s){var L=A.filter(function(v){return v.e===s.eigyo}),r=L.filter(function(v){return v.k==='c'}),y=L.filter(function(v){return v.k==='yasumi'});return(ei?'':'<h4>'+esc(s.eigyo)+'</h4>')+(r.length?r.sort(function(a,b){return a.c<b.c?-1:1}).map(function(v){return gyo(v.c,sei(v.n),v.t?'出発 '+v.t:'')}).join(''):'<p>コースはありません</p>')+(y.length?'<p style="margin-top:10px">休み：'+esc(y.map(function(v){return sei(v.n)}).join('、'))+'</p>':'')}).join('')}}
 /* いつもと違う事 */
 function ihen(){var o=[],n=0,K=(ND&&ND.kaishu)||{};if(!ND)return'<button type="button" class="i ok"><b>読んでいます…</b></button>';Object.keys(K).forEach(function(a){n+=K[a].length});if(n)o.push(['回収待ちのクレーム '+n+'件','だれの物が、どこにあるかを見る','回収待ちは']);
